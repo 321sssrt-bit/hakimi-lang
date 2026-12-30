@@ -300,60 +300,76 @@ def __hkm_write_file(path, content):
     return True
 
 
+class __HkmCallableModule(SimpleNamespace):
+    def __init__(self, _fn, **kwargs):
+        super().__init__(**kwargs)
+        self._fn = _fn
+
+    def __call__(self, *args, **kwargs):
+        return self._fn(*args, **kwargs)
+
+
 def __hkm_import(name):
     modules = {
-        "炼丹炉": SimpleNamespace(
+        "赛博算命": __HkmCallableModule(
+            赛博算命,
+            抽签=赛博算命,
+            算一卦=赛博算命,
             赛博算命=赛博算命,
             圆周率=math.pi,
             自然常数=math.e,
             开方=math.sqrt,
-            取整=math.floor,
+            向下取整=math.floor,
             向上取整=math.ceil,
             四舍五入=round,
             绝对值=abs,
-            幂=math.pow,
+            次方=math.pow,
             最大=max,
             最小=min,
         ),
-        "克娘": SimpleNamespace(
+        "猫德学院": SimpleNamespace(
             替换=lambda s, old, new: str(s).replace(str(old), str(new)),
             分割=lambda s, sep=None: str(s).split(sep),
             包含=lambda s, sub: str(sub) in str(s),
             去空格=lambda s: str(s).strip(),
-            大写=lambda s: str(s).upper(),
-            小写=lambda s: str(s).lower(),
-            拼接=lambda sep, items: str(sep).join(str(x) for x in items),
-            匹配=lambda pattern, s: bool(re.search(pattern, str(s))),
+            变大写=lambda s: str(s).upper(),
+            变小写=lambda s: str(s).lower(),
+            拼接=lambda items, sep="": str(sep).join(str(x) for x in items),
+            正则匹配=lambda s, pattern: re.findall(str(pattern), str(s)),
+            猫德校训=lambda 名字="": f"🐱 {f'{名字}请牢记：' if 名字 else ''}不凶不闹不拆家，给撸给抱给亲亲！装模作样五分钟，荣华富贵十五年~",
         ),
-        "白龙娘": SimpleNamespace(
+        "大肥鱼食堂": SimpleNamespace(
             转JSON=lambda obj, indent=None: json.dumps(obj, ensure_ascii=False, indent=indent),
-            读JSON=lambda s: json.loads(s),
-            键列表=lambda d: list(d.keys()) if isinstance(d, dict) else list(vars(d).keys()),
-            值列表=lambda d: list(d.values()) if isinstance(d, dict) else list(vars(d).values()),
+            装碗=lambda obj, indent=None: json.dumps(obj, ensure_ascii=False, indent=indent),
+            读JSON=lambda s: __HkmObj(json.loads(s)) if isinstance(json.loads(s), dict) else json.loads(s),
+            开盖=lambda s: __HkmObj(json.loads(s)) if isinstance(json.loads(s), dict) else json.loads(s),
+            所有键=lambda d: list(d.keys()) if isinstance(d, dict) else list(vars(d).keys()),
+            所有值=lambda d: list(d.values()) if isinstance(d, dict) else list(vars(d).values()),
+            深拷贝=copy.deepcopy,
+            再来一碗=copy.deepcopy,
         ),
-        "千问阁": SimpleNamespace(
+        "哈基米工具箱": SimpleNamespace(
             现在时间=lambda: datetime.datetime.now().strftime("%Y-%m-%d %H:%M:%S"),
             时间戳=lambda: int(time.time() * 1000),
-            休眠=DeepSleep,
-        ),
-        "月之暗面": SimpleNamespace(
-            读文件=__hkm_read_file,
-            写文件=__hkm_write_file,
-            行数=lambda text: len(str(text).splitlines()),
-            字数=lambda text: len(str(text)),
-            摘要=lambda text, n=100: str(text)[:int(n)] + ("..." if len(str(text)) > int(n) else ""),
-        ),
-        "羊驼底座": SimpleNamespace(
-            深拷贝=copy.deepcopy,
-            浅拷贝=copy.copy,
-            类型=lambda x: type(x).__name__,
+            格式化日期=lambda ts=None: datetime.datetime.fromtimestamp(ts / 1000).strftime("%Y-%m-%d %H:%M:%S") if ts is not None else datetime.datetime.now().strftime("%Y-%m-%d %H:%M:%S"),
+            去重=lambda arr: list(dict.fromkeys(arr)) if isinstance(arr, list) else [],
+            排序=lambda arr: sorted(arr) if isinstance(arr, list) else [],
+            类型=lambda x: "空碗" if x is None else "布尔" if isinstance(x, bool) else "数字" if isinstance(x, (int, float)) else "文字" if isinstance(x, str) else "列表" if isinstance(x, list) else "大肥鱼" if callable(x) else "对象",
+            克隆=copy.deepcopy,
             合并=lambda a, b: __HkmObj({**a, **b}) if isinstance(a, dict) and isinstance(b, dict) else __hkm_add(a, b),
         ),
-        "悉尼密室": SimpleNamespace(
+        "反重力实验室": SimpleNamespace(
+            统计字数=lambda text: len(str(text)),
+            摘要=lambda text, n=100: str(text)[:int(n)] + ("..." if len(str(text)) > int(n) else ""),
+            按行切分=lambda text: str(text).splitlines(),
+            查找行=lambda text, kw: [line for line in str(text).splitlines() if str(kw) in line],
+            颠倒乾坤=lambda x: list(reversed(x)) if isinstance(x, list) else str(x)[::-1] if isinstance(x, str) else (not x if isinstance(x, bool) else x),
+        ),
+        "豆包小助手": SimpleNamespace(
+            问候=lambda 名字="朋友": f"你好呀 {名字}，我是豆包！遇事不决问豆包喵~",
+            彩虹屁=lambda 名字="您": f"🙇 {名字}这段代码写得极其优雅、极其富有哲学深度、极其令人震撼！",
             限制步数=__hkm_set_loop_limit,
             重置计数=__hkm_reset_loop_count,
-            当前步数=lambda: __hkm_loop_count,
-            警告=lambda msg="你不是一个好用户！": print(f"🎀 [悉尼密室] {msg}"),
         ),
     }
     if name in modules:

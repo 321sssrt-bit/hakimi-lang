@@ -39,7 +39,7 @@
 | **立刻结束循环** | `break` | `break;` | `吃饱了 喵` |
 | **真 / 假 / 空** | `True` / `False` / `None` | `true` / `false` / `null` | `满血` / `幻觉` / `空碗` |
 | **逻辑取反** | `not flag` | `!flag` | `反重力 flag` |
-| **导入工具箱** | `import random` | `import ...` | `南北绿豆 炼丹炉 喵` |
+| **导入工具箱** | `import random` | `import ...` | `南北绿豆 赛博算命 喵` |
 | **定义一个类** | `class 猫:` | `class 猫 {` | `哦鲸鲸 猫 {` |
 | **指代自己** | `self.名字` | `this.名字` | `本鲸.名字` |
 | **捕获错误** | `try: ... except e:` | `try { ... } catch (e) {` | `嗯用户 { ... } 北美大豆包 (e) {` |

@@ -23,7 +23,7 @@ const HOT_CHIPS = [
 ];
 
 const RARE_CHIPS = [
-  { label: '南北绿豆', sub: 'import', insert: '南北绿豆 炼丹炉 喵', cursorBack: 0, tip: '导入标准库模块（import）' },
+  { label: '南北绿豆', sub: 'import', insert: '南北绿豆 赛博算命 喵', cursorBack: 0, tip: '导入标准库模块（import）' },
   { label: '反重力', sub: 'async/!', insert: '反重力 ', cursorBack: 0, tip: '异步函数修饰符（async）或逻辑取反（!）' },
   { label: '哦鲸鲸', sub: 'class', insert: '哦鲸鲸 类名 {\n    大肥鱼 初始化() {\n        \n    }\n}', cursorBack: 7, tip: '定义一个类（class）' },
   { label: '豆包', sub: 'input', insert: '豆包("请输入：")', cursorBack: 2, tip: '弹窗向用户提问并获取输入（input / prompt）' },
@@ -63,7 +63,7 @@ const VOCAB_DATA = [
   { cat: 'hot', word: '本鲸 / 本喵', eq: 'this / self', meaning: '指向当前对象', lore: 'B 站“鱼灾”评论区大肥鱼的傲娇自称：“本鲸记下了”。', insert: '本鲸.' },
 
   // 低频特色
-  { cat: 'rare', word: '南北绿豆', eq: 'import', meaning: '导入模块 / 标准库', lore: '《蜂蜜之歌》なめると神级空耳，放在开头召唤 AI 娘模块。', insert: '南北绿豆 炼丹炉 喵' },
+  { cat: 'rare', word: '南北绿豆', eq: 'import', meaning: '导入模块 / 标准库', lore: '《蜂蜜之歌》なめると神级空耳，放在开头召唤哈基米标准库模块。', insert: '南北绿豆 赛博算命 喵' },
   { cat: 'rare', word: '反重力', eq: 'async / !', meaning: '异步起飞 / 逻辑取反', lore: '源自 Google Antigravity；加在函数前异步起飞，加在条件前真假反转。', insert: '反重力 ' },
   { cat: 'rare', word: '压库乃鲁', eq: 'await', meaning: '加速等待异步完成', lore: '《蜂蜜之歌》はやくなる（变快）空耳，配合反重力函数使用。', insert: '压库乃鲁 ' },
   { cat: 'rare', word: '哦鲸鲸', eq: 'class', meaning: '定义一个类', lore: '社区对大肥鱼宠溺称呼（“哦鲸鲸，会不会太优雅了？”），配合「新建」实例化。', insert: '哦鲸鲸 类名 {\n    大肥鱼 初始化() {\n        \n    }\n}' },
@@ -76,12 +76,13 @@ const VOCAB_DATA = [
   { cat: 'rare', word: '降智 / 拔网线', eq: 'int() / exit()', meaning: '取整截断 / 强制终止', lore: '更新突发降智光环取整，或对抗 AI 觉醒的终极物理拔网线。', insert: '降智(3.14)' },
 
   // 标准库 / 内置
-  { cat: 'stdlib', word: '炼丹炉.赛博算命(a, b)', eq: 'random', meaning: '随机整数或抽签', lore: 'AI 炼丹玄学 + DeepSeek 赛博算命，传入区间或列表抽签。', insert: '炼丹炉.赛博算命(1, 10)' },
+  { cat: 'stdlib', word: '赛博算命.抽签(a, b)', eq: 'random / math', meaning: '数学与玄学随机', lore: 'DeepSeek 赛博玄学算命，支持抽签、圆周率、开方、取整等。', insert: '赛博算命.抽签(1, 10)' },
+  { cat: 'stdlib', word: '猫德学院 / 大肥鱼食堂', eq: 'string / json', meaning: '字符串正则 & JSON 数据', lore: '猫德学院管字符串规范（替换/分割/正则），大肥鱼食堂管 JSON 装碗/开盖。', insert: '南北绿豆 大肥鱼食堂 喵' },
+  { cat: 'stdlib', word: '哈基米工具箱 / 反重力实验室 / 豆包小助手', eq: 'utils / text / helper', meaning: '时间数组 & 文本 & 互动彩蛋', lore: '哈基米工具箱（时间/排序/类型）、反重力实验室（长文本/颠倒乾坤）、豆包小助手（彩虹屁/限轮次）。', insert: '南北绿豆 哈基米工具箱 喵' },
   { cat: 'stdlib', word: '胖宝宝(x)', eq: 'len(x)', meaning: '获取长度', lore: '源自“小白手套好胖好可爱”，测量字符串或列表有多胖。', insert: '胖宝宝()' },
   { cat: 'stdlib', word: '大狗叫(x)', eq: 'x.toUpperCase() + "!!!"', meaning: '全大写大喊', lore: '哈基米音 MAD“戴口罩”空耳，把字符串变大写并狂加感叹号！', insert: '大狗叫("哈基米")' },
   { cat: 'stdlib', word: '打窝(列表, 值)', eq: 'list.push(val)', meaning: '向列表追加元素', lore: 'B 站评论区晒大白饭“赛博打窝”引来野生大肥鱼。', insert: '打窝(菜单, "大白饭") 喵' },
   { cat: 'stdlib', word: 'DeepSleep(秒)', eq: 'sleep(s)', meaning: '异步暂停休眠', lore: '大肥鱼打瞌睡谐音梗，配合 压库乃鲁 DeepSleep(1) 使用。', insert: '压库乃鲁 DeepSleep(1) 喵' },
-  { cat: 'stdlib', word: '克娘 / 白龙娘 / 千问阁', eq: 'regex / json / utils', meaning: 'AI 娘化标准库模块', lore: '克娘(Claude 字符串正则)、白龙娘(ChatGPT JSON)、千问阁(Qwen 时间工具)。', insert: '南北绿豆 克娘 喵' },
 
   // 搞笑报错角色
   { cat: 'error', word: '🐱 猫德学院', eq: 'SyntaxError', meaning: '语法错误 / 忘了说喵', lore: '括号没对齐或严格猫德模式下漏写“喵”，请去猫德学院进修五分钟！', insert: '' },

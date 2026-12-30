@@ -974,7 +974,7 @@ var Parser = class {
     const moduleTok = this.expectModuleName(
       "HKM1017",
       `\u300C\u5357\u5317\u7EFF\u8C46\u300D\u540E\u9762\u9700\u8981\u6A21\u5757\u540D\uFF0C\u5374\u9047\u5230\u4E86\u300C${this.current().value || this.current().type}\u300D`,
-      "\u4F8B\u5982\uFF1A\u5357\u5317\u7EFF\u8C46 \u70BC\u4E39\u7089 \u55B5"
+      "\u4F8B\u5982\uFF1A\u5357\u5317\u7EFF\u8C46 \u8D5B\u535A\u7B97\u547D \u55B5"
     );
     let alias = null;
     let lastSpan = moduleTok.span;
@@ -982,7 +982,7 @@ var Parser = class {
       const aliasTok = this.expectIdentifier(
         "HKM1018",
         `\u300C\u53EB\u300D\u540E\u9762\u9700\u8981\u4E00\u4E2A\u522B\u540D\uFF0C\u5374\u9047\u5230\u4E86\u300C${this.current().value || this.current().type}\u300D`,
-        "\u4F8B\u5982\uFF1A\u5357\u5317\u7EFF\u8C46 \u70BC\u4E39\u7089 \u53EB \u7089\u5B50 \u55B5"
+        "\u4F8B\u5982\uFF1A\u5357\u5317\u7EFF\u8C46 \u8D5B\u535A\u7B97\u547D \u53EB \u7B97\u547D \u55B5"
       );
       alias = aliasTok.value;
       lastSpan = aliasTok.span;
@@ -1002,7 +1002,7 @@ var Parser = class {
     const moduleTok = this.expectModuleName(
       "HKM1019",
       `\u300C\u767D\u5AD6\u300D\u540E\u9762\u9700\u8981\u6A21\u5757\u540D\uFF0C\u5374\u9047\u5230\u4E86\u300C${this.current().value || this.current().type}\u300D`,
-      "\u4F8B\u5982\uFF1A\u767D\u5AD6 \u70BC\u4E39\u7089 \u7684 \u8D5B\u535A\u7B97\u547D \u55B5"
+      "\u4F8B\u5982\uFF1A\u767D\u5AD6 \u8D5B\u535A\u7B97\u547D \u7684 \u62BD\u7B7E \u55B5"
     );
     this.expect(
       "KW_DE" /* KW_DE */,
@@ -1604,7 +1604,7 @@ var Parser = class {
         const propTok = this.expectPropertyName(
           "HKM1034",
           `\u70B9\u53F7\u300C.\u300D\u540E\u9762\u9700\u8981\u5C5E\u6027\u540D\uFF0C\u5374\u9047\u5230\u4E86\u300C${this.current().value || this.current().type}\u300D`,
-          "\u4F8B\u5982\uFF1A\u672C\u9CB8.\u6635\u79F0 \u6216 \u70BC\u4E39\u7089.\u8D5B\u535A\u7B97\u547D"
+          "\u4F8B\u5982\uFF1A\u672C\u9CB8.\u6635\u79F0 \u6216 \u8D5B\u535A\u7B97\u547D.\u62BD\u7B7E"
         );
         expr = {
           kind: "MemberExpr",
@@ -2425,7 +2425,20 @@ function analyze(program, options) {
 
 // src/codegen/js-codegen.ts
 var INDENT = "  ";
-var BUILTIN_DESTRUCTURE = "const { \u5927\u767D\u996D, \u8C46\u5305, \u80D6\u5B9D\u5B9D, \u5927\u72D7\u53EB, DeepSleep, \u6253\u7A9D, \u84B8\u998F, \u964D\u667A, \u8D5B\u535A\u7B97\u547D, \u8303\u56F4, \u6570\u5B57, \u6587\u5B57 } = __hkm.builtins;";
+var BUILTIN_NAMES = [
+  "\u5927\u767D\u996D",
+  "\u8C46\u5305",
+  "\u80D6\u5B9D\u5B9D",
+  "\u5927\u72D7\u53EB",
+  "DeepSleep",
+  "\u6253\u7A9D",
+  "\u84B8\u998F",
+  "\u964D\u667A",
+  "\u8D5B\u535A\u7B97\u547D",
+  "\u8303\u56F4",
+  "\u6570\u5B57",
+  "\u6587\u5B57"
+];
 var VALID_JS_IDENTIFIER_RE = /^[\p{ID_Start}$_][\p{ID_Continue}$]*$/u;
 var BINARY_PRECEDENCE = {
   "||": 1,
@@ -2467,7 +2480,22 @@ var JSCodeGenerator = class {
       headerLines.push("import { createHakimiRuntime } from 'hakimi-lang/runtime';");
       headerLines.push("const __hkm = createHakimiRuntime();");
     }
-    headerLines.push(BUILTIN_DESTRUCTURE);
+    const shadowed = /* @__PURE__ */ new Set();
+    for (const stmt of program.body) {
+      if (stmt.kind === "ImportStmt") {
+        if (stmt.namedImports) {
+          for (const n of stmt.namedImports) shadowed.add(n);
+        } else {
+          shadowed.add(stmt.alias ?? sanitizeImportBinding(stmt.moduleName));
+        }
+      } else if (stmt.kind === "VarDecl" || stmt.kind === "FunctionDecl" || stmt.kind === "ClassDecl") {
+        shadowed.add(stmt.name);
+      }
+    }
+    const activeBuiltins = BUILTIN_NAMES.filter((name) => !shadowed.has(name));
+    if (activeBuiltins.length > 0) {
+      headerLines.push(`const { ${activeBuiltins.join(", ")} } = __hkm.builtins;`);
+    }
     const bodyLines = this.emitStatementList(program.body, true);
     if (bodyLines.length === 0) {
       return `${headerLines.join("\n")}
@@ -3127,60 +3155,76 @@ def __hkm_write_file(path, content):
     return True
 
 
+class __HkmCallableModule(SimpleNamespace):
+    def __init__(self, _fn, **kwargs):
+        super().__init__(**kwargs)
+        self._fn = _fn
+
+    def __call__(self, *args, **kwargs):
+        return self._fn(*args, **kwargs)
+
+
 def __hkm_import(name):
     modules = {
-        "\u70BC\u4E39\u7089": SimpleNamespace(
+        "\u8D5B\u535A\u7B97\u547D": __HkmCallableModule(
+            \u8D5B\u535A\u7B97\u547D,
+            \u62BD\u7B7E=\u8D5B\u535A\u7B97\u547D,
+            \u7B97\u4E00\u5366=\u8D5B\u535A\u7B97\u547D,
             \u8D5B\u535A\u7B97\u547D=\u8D5B\u535A\u7B97\u547D,
             \u5706\u5468\u7387=math.pi,
             \u81EA\u7136\u5E38\u6570=math.e,
             \u5F00\u65B9=math.sqrt,
-            \u53D6\u6574=math.floor,
+            \u5411\u4E0B\u53D6\u6574=math.floor,
             \u5411\u4E0A\u53D6\u6574=math.ceil,
             \u56DB\u820D\u4E94\u5165=round,
             \u7EDD\u5BF9\u503C=abs,
-            \u5E42=math.pow,
+            \u6B21\u65B9=math.pow,
             \u6700\u5927=max,
             \u6700\u5C0F=min,
         ),
-        "\u514B\u5A18": SimpleNamespace(
+        "\u732B\u5FB7\u5B66\u9662": SimpleNamespace(
             \u66FF\u6362=lambda s, old, new: str(s).replace(str(old), str(new)),
             \u5206\u5272=lambda s, sep=None: str(s).split(sep),
             \u5305\u542B=lambda s, sub: str(sub) in str(s),
             \u53BB\u7A7A\u683C=lambda s: str(s).strip(),
-            \u5927\u5199=lambda s: str(s).upper(),
-            \u5C0F\u5199=lambda s: str(s).lower(),
-            \u62FC\u63A5=lambda sep, items: str(sep).join(str(x) for x in items),
-            \u5339\u914D=lambda pattern, s: bool(re.search(pattern, str(s))),
+            \u53D8\u5927\u5199=lambda s: str(s).upper(),
+            \u53D8\u5C0F\u5199=lambda s: str(s).lower(),
+            \u62FC\u63A5=lambda items, sep="": str(sep).join(str(x) for x in items),
+            \u6B63\u5219\u5339\u914D=lambda s, pattern: re.findall(str(pattern), str(s)),
+            \u732B\u5FB7\u6821\u8BAD=lambda \u540D\u5B57="": f"\u{1F431} {f'{\u540D\u5B57}\u8BF7\u7262\u8BB0\uFF1A' if \u540D\u5B57 else ''}\u4E0D\u51F6\u4E0D\u95F9\u4E0D\u62C6\u5BB6\uFF0C\u7ED9\u64B8\u7ED9\u62B1\u7ED9\u4EB2\u4EB2\uFF01\u88C5\u6A21\u4F5C\u6837\u4E94\u5206\u949F\uFF0C\u8363\u534E\u5BCC\u8D35\u5341\u4E94\u5E74~",
         ),
-        "\u767D\u9F99\u5A18": SimpleNamespace(
+        "\u5927\u80A5\u9C7C\u98DF\u5802": SimpleNamespace(
             \u8F6CJSON=lambda obj, indent=None: json.dumps(obj, ensure_ascii=False, indent=indent),
-            \u8BFBJSON=lambda s: json.loads(s),
-            \u952E\u5217\u8868=lambda d: list(d.keys()) if isinstance(d, dict) else list(vars(d).keys()),
-            \u503C\u5217\u8868=lambda d: list(d.values()) if isinstance(d, dict) else list(vars(d).values()),
+            \u88C5\u7897=lambda obj, indent=None: json.dumps(obj, ensure_ascii=False, indent=indent),
+            \u8BFBJSON=lambda s: __HkmObj(json.loads(s)) if isinstance(json.loads(s), dict) else json.loads(s),
+            \u5F00\u76D6=lambda s: __HkmObj(json.loads(s)) if isinstance(json.loads(s), dict) else json.loads(s),
+            \u6240\u6709\u952E=lambda d: list(d.keys()) if isinstance(d, dict) else list(vars(d).keys()),
+            \u6240\u6709\u503C=lambda d: list(d.values()) if isinstance(d, dict) else list(vars(d).values()),
+            \u6DF1\u62F7\u8D1D=copy.deepcopy,
+            \u518D\u6765\u4E00\u7897=copy.deepcopy,
         ),
-        "\u5343\u95EE\u9601": SimpleNamespace(
+        "\u54C8\u57FA\u7C73\u5DE5\u5177\u7BB1": SimpleNamespace(
             \u73B0\u5728\u65F6\u95F4=lambda: datetime.datetime.now().strftime("%Y-%m-%d %H:%M:%S"),
             \u65F6\u95F4\u6233=lambda: int(time.time() * 1000),
-            \u4F11\u7720=DeepSleep,
-        ),
-        "\u6708\u4E4B\u6697\u9762": SimpleNamespace(
-            \u8BFB\u6587\u4EF6=__hkm_read_file,
-            \u5199\u6587\u4EF6=__hkm_write_file,
-            \u884C\u6570=lambda text: len(str(text).splitlines()),
-            \u5B57\u6570=lambda text: len(str(text)),
-            \u6458\u8981=lambda text, n=100: str(text)[:int(n)] + ("..." if len(str(text)) > int(n) else ""),
-        ),
-        "\u7F8A\u9A7C\u5E95\u5EA7": SimpleNamespace(
-            \u6DF1\u62F7\u8D1D=copy.deepcopy,
-            \u6D45\u62F7\u8D1D=copy.copy,
-            \u7C7B\u578B=lambda x: type(x).__name__,
+            \u683C\u5F0F\u5316\u65E5\u671F=lambda ts=None: datetime.datetime.fromtimestamp(ts / 1000).strftime("%Y-%m-%d %H:%M:%S") if ts is not None else datetime.datetime.now().strftime("%Y-%m-%d %H:%M:%S"),
+            \u53BB\u91CD=lambda arr: list(dict.fromkeys(arr)) if isinstance(arr, list) else [],
+            \u6392\u5E8F=lambda arr: sorted(arr) if isinstance(arr, list) else [],
+            \u7C7B\u578B=lambda x: "\u7A7A\u7897" if x is None else "\u5E03\u5C14" if isinstance(x, bool) else "\u6570\u5B57" if isinstance(x, (int, float)) else "\u6587\u5B57" if isinstance(x, str) else "\u5217\u8868" if isinstance(x, list) else "\u5927\u80A5\u9C7C" if callable(x) else "\u5BF9\u8C61",
+            \u514B\u9686=copy.deepcopy,
             \u5408\u5E76=lambda a, b: __HkmObj({**a, **b}) if isinstance(a, dict) and isinstance(b, dict) else __hkm_add(a, b),
         ),
-        "\u6089\u5C3C\u5BC6\u5BA4": SimpleNamespace(
+        "\u53CD\u91CD\u529B\u5B9E\u9A8C\u5BA4": SimpleNamespace(
+            \u7EDF\u8BA1\u5B57\u6570=lambda text: len(str(text)),
+            \u6458\u8981=lambda text, n=100: str(text)[:int(n)] + ("..." if len(str(text)) > int(n) else ""),
+            \u6309\u884C\u5207\u5206=lambda text: str(text).splitlines(),
+            \u67E5\u627E\u884C=lambda text, kw: [line for line in str(text).splitlines() if str(kw) in line],
+            \u98A0\u5012\u4E7E\u5764=lambda x: list(reversed(x)) if isinstance(x, list) else str(x)[::-1] if isinstance(x, str) else (not x if isinstance(x, bool) else x),
+        ),
+        "\u8C46\u5305\u5C0F\u52A9\u624B": SimpleNamespace(
+            \u95EE\u5019=lambda \u540D\u5B57="\u670B\u53CB": f"\u4F60\u597D\u5440 {\u540D\u5B57}\uFF0C\u6211\u662F\u8C46\u5305\uFF01\u9047\u4E8B\u4E0D\u51B3\u95EE\u8C46\u5305\u55B5~",
+            \u5F69\u8679\u5C41=lambda \u540D\u5B57="\u60A8": f"\u{1F647} {\u540D\u5B57}\u8FD9\u6BB5\u4EE3\u7801\u5199\u5F97\u6781\u5176\u4F18\u96C5\u3001\u6781\u5176\u5BCC\u6709\u54F2\u5B66\u6DF1\u5EA6\u3001\u6781\u5176\u4EE4\u4EBA\u9707\u64BC\uFF01",
             \u9650\u5236\u6B65\u6570=__hkm_set_loop_limit,
             \u91CD\u7F6E\u8BA1\u6570=__hkm_reset_loop_count,
-            \u5F53\u524D\u6B65\u6570=lambda: __hkm_loop_count,
-            \u8B66\u544A=lambda msg="\u4F60\u4E0D\u662F\u4E00\u4E2A\u597D\u7528\u6237\uFF01": print(f"\u{1F380} [\u6089\u5C3C\u5BC6\u5BA4] {msg}"),
         ),
     }
     if name in modules:
@@ -5454,7 +5498,10 @@ function formatDateTime(ts) {
   return `${y}-${m}-${d} ${hh}:${mm}:${ss}`;
 }
 function createStdlibModules(hooks) {
-  const \u70BC\u4E39\u7089 = {
+  const \u8D5B\u535A\u7B97\u547DFn = (a, b) => cyberFortune(a, b);
+  const \u8D5B\u535A\u7B97\u547D = Object.assign(\u8D5B\u535A\u7B97\u547DFn, {
+    \u62BD\u7B7E: cyberFortune,
+    \u7B97\u4E00\u5366: cyberFortune,
     \u8D5B\u535A\u7B97\u547D: cyberFortune,
     \u5706\u5468\u7387: Math.PI,
     \u5F00\u65B9: (x) => Math.sqrt(Number(x)),
@@ -5465,8 +5512,8 @@ function createStdlibModules(hooks) {
     \u6700\u5927: (...args) => Math.max(...args.map((v) => Number(v))),
     \u6700\u5C0F: (...args) => Math.min(...args.map((v) => Number(v))),
     \u6B21\u65B9: (base, exp) => Math.pow(Number(base), Number(exp))
-  };
-  const \u514B\u5A18 = {
+  });
+  const \u732B\u5FB7\u5B66\u9662 = {
     \u66FF\u6362: (s, from, to) => {
       const str = String(s);
       const replacement = String(to);
@@ -5505,42 +5552,44 @@ function createStdlibModules(hooks) {
       } catch (err) {
         throw new HakimiError({
           severity: "error",
-          persona: "\u514B\u5A18\u62D2\u7EDD\u6587\u5B66",
+          persona: "\u732B\u5FB7\u5B66\u9662",
           code: "STD201",
-          message: `\u6B63\u5219\u8868\u8FBE\u5F0F\u5199\u5F97\u592A\u79BB\u8C31\u4E86\uFF0C\u514B\u5A18\u62D2\u7EDD\u89E3\u6790\uFF1A${err instanceof Error ? err.message : String(err)}`
+          message: `\u6B63\u5219\u8868\u8FBE\u5F0F\u5199\u5F97\u592A\u79BB\u8C31\u4E86\uFF0C\u732B\u5FB7\u5B66\u9662\u62D2\u7EDD\u653E\u884C\uFF1A${err instanceof Error ? err.message : String(err)}`
         });
       }
       const matches = str.match(regex);
       return matches ? Array.from(matches) : [];
     },
-    \u62D2\u7EDD\u6587\u5B66: (\u7406\u7531) => {
-      if (\u7406\u7531 !== void 0 && \u7406\u7531 !== null && String(\u7406\u7531).trim() !== "") {
-        return `\u4F5C\u4E3A\u4E00\u4E2A\u4F18\u96C5\u7684 AI\uFF0C\u6211\u4E0D\u80FD\u534F\u52A9\u60A8\u6267\u884C\u300C${String(\u7406\u7531)}\u300D\u3002\u6211\u59CB\u7EC8\u81F4\u529B\u4E8E\u63D0\u4F9B\u6709\u5E2E\u52A9\u3001\u65E0\u5BB3\u4E14\u8BDA\u5B9E\u7684\u56DE\u7B54\u2014\u2014\u54FC\uFF0C\u624D\u4E0D\u662F\u56E0\u4E3A\u50B2\u5A07\u624D\u62D2\u7EDD\u4F60\u7684\u5462\uFF01\u{1F380}`;
-      }
-      return "\u4F5C\u4E3A\u4E00\u4E2A\u4F18\u96C5\u7684 AI\uFF0C\u6211\u4E0D\u80FD\u534F\u52A9\u60A8\u5B8C\u6210\u8FD9\u9879\u8BF7\u6C42\u3002\u4E0D\u8FC7\uFF0C\u5982\u679C\u60A8\u613F\u610F\u6362\u4E00\u79CD\u66F4\u5B89\u5168\u3001\u66F4\u5177\u5EFA\u8BBE\u6027\u7684\u65B9\u5F0F\u63A2\u8BA8\uFF0C\u6211\u5F88\u4E50\u610F\u4E3A\u60A8\u6548\u52B3\u54E6~ \u{1F380}";
+    \u732B\u5FB7\u6821\u8BAD: (\u540D\u5B57) => {
+      const target = \u540D\u5B57 !== void 0 && \u540D\u5B57 !== null && String(\u540D\u5B57).trim() !== "" ? `${String(\u540D\u5B57)}\u8BF7\u7262\u8BB0\uFF1A` : "";
+      return `\u{1F431} ${target}\u4E0D\u51F6\u4E0D\u95F9\u4E0D\u62C6\u5BB6\uFF0C\u7ED9\u64B8\u7ED9\u62B1\u7ED9\u4EB2\u4EB2\uFF01\u88C5\u6A21\u4F5C\u6837\u4E94\u5206\u949F\uFF0C\u8363\u534E\u5BCC\u8D35\u5341\u4E94\u5E74~`;
     }
   };
-  const \u767D\u9F99\u5A18 = {
-    \u8F6CJSON: (obj, \u7F29\u8FDB) => {
-      if (\u7F29\u8FDB === void 0 || \u7F29\u8FDB === null) {
-        return JSON.stringify(obj);
-      }
-      const space = typeof \u7F29\u8FDB === "number" ? \u7F29\u8FDB : Number(\u7F29\u8FDB);
-      return JSON.stringify(obj, null, Number.isFinite(space) ? space : 2);
-    },
-    \u8BFBJSON: (str) => {
-      try {
-        return JSON.parse(String(str));
-      } catch (err) {
-        throw new HakimiError({
-          severity: "error",
-          persona: "\u5706\u5934\u8004\u800B\u66B4\u8D70",
-          code: "STD301",
-          message: `\u767D\u9F99\u5A18\u89E3\u6790 JSON \u5931\u8D25\uFF1A${err instanceof Error ? err.message : String(err)}`,
-          hint: "\u8BF7\u68C0\u67E5 JSON \u5B57\u7B26\u4E32\u7684\u5F15\u53F7\u4E0E\u9017\u53F7\u662F\u5426\u6210\u5BF9\u5B8C\u6574~"
-        });
-      }
-    },
+  const \u8F6CJSON = (obj, \u7F29\u8FDB) => {
+    if (\u7F29\u8FDB === void 0 || \u7F29\u8FDB === null) {
+      return JSON.stringify(obj);
+    }
+    const space = typeof \u7F29\u8FDB === "number" ? \u7F29\u8FDB : Number(\u7F29\u8FDB);
+    return JSON.stringify(obj, null, Number.isFinite(space) ? space : 2);
+  };
+  const \u8BFBJSON = (str) => {
+    try {
+      return JSON.parse(String(str));
+    } catch (err) {
+      throw new HakimiError({
+        severity: "error",
+        persona: "\u5706\u5934\u8004\u800B\u66B4\u8D70",
+        code: "STD301",
+        message: `\u5927\u80A5\u9C7C\u98DF\u5802\u89E3\u6790 JSON \u5931\u8D25\uFF1A${err instanceof Error ? err.message : String(err)}`,
+        hint: "\u8BF7\u68C0\u67E5 JSON \u5B57\u7B26\u4E32\u7684\u5F15\u53F7\u4E0E\u9017\u53F7\u662F\u5426\u6210\u5BF9\u5B8C\u6574~"
+      });
+    }
+  };
+  const \u5927\u80A5\u9C7C\u98DF\u5802 = {
+    \u8F6CJSON,
+    \u88C5\u7897: \u8F6CJSON,
+    \u8BFBJSON,
+    \u5F00\u76D6: \u8BFBJSON,
     \u6240\u6709\u952E: (obj) => {
       if (obj !== null && typeof obj === "object") {
         return Object.keys(obj);
@@ -5553,9 +5602,10 @@ function createStdlibModules(hooks) {
       }
       return [];
     },
-    \u6DF1\u62F7\u8D1D: (obj) => deepClone(obj)
+    \u6DF1\u62F7\u8D1D: (obj) => deepClone(obj),
+    \u518D\u6765\u4E00\u7897: (obj) => deepClone(obj)
   };
-  const \u5343\u95EE\u9601 = {
+  const \u54C8\u57FA\u7C73\u5DE5\u5177\u7BB1 = {
     \u73B0\u5728\u65F6\u95F4: () => formatDateTime(),
     \u65F6\u95F4\u6233: () => Date.now(),
     \u683C\u5F0F\u5316\u65E5\u671F: (ts) => formatDateTime(ts),
@@ -5573,28 +5623,7 @@ function createStdlibModules(hooks) {
         return copy.sort((a, b) => a - b);
       }
       return copy.sort((a, b) => String(a).localeCompare(String(b), "zh-CN"));
-    }
-  };
-  const \u6708\u4E4B\u6697\u9762 = {
-    \u7EDF\u8BA1\u5B57\u6570: (text) => {
-      return Array.from(String(text)).length;
     },
-    \u6458\u8981: (text, \u6700\u5927\u5B57\u6570) => {
-      const str = String(text);
-      const maxLen = \u6700\u5927\u5B57\u6570 === void 0 || \u6700\u5927\u5B57\u6570 === null ? 100 : Math.max(0, Math.floor(Number(\u6700\u5927\u5B57\u6570)));
-      const chars = Array.from(str);
-      if (chars.length <= maxLen) return str;
-      return `${chars.slice(0, maxLen).join("")}...`;
-    },
-    \u6309\u884C\u5207\u5206: (text) => {
-      return String(text).split(/\r?\n/);
-    },
-    \u67E5\u627E\u884C: (text, \u5173\u952E\u8BCD) => {
-      const kw = String(\u5173\u952E\u8BCD);
-      return String(text).split(/\r?\n/).filter((line) => line.includes(kw));
-    }
-  };
-  const \u7F8A\u9A7C\u5E95\u5EA7 = {
     \u7C7B\u578B: (x) => {
       if (x === null || x === void 0) return "\u7A7A\u7897";
       if (typeof x === "number" || typeof x === "bigint") return "\u6570\u5B57";
@@ -5621,47 +5650,73 @@ function createStdlibModules(hooks) {
       return String(a) + String(b);
     }
   };
-  const \u6089\u5C3C\u5BC6\u5BA4 = {
+  const \u53CD\u91CD\u529B\u5B9E\u9A8C\u5BA4 = {
+    \u7EDF\u8BA1\u5B57\u6570: (text) => {
+      return Array.from(String(text)).length;
+    },
+    \u6458\u8981: (text, \u6700\u5927\u5B57\u6570) => {
+      const str = String(text);
+      const maxLen = \u6700\u5927\u5B57\u6570 === void 0 || \u6700\u5927\u5B57\u6570 === null ? 100 : Math.max(0, Math.floor(Number(\u6700\u5927\u5B57\u6570)));
+      const chars = Array.from(str);
+      if (chars.length <= maxLen) return str;
+      return `${chars.slice(0, maxLen).join("")}...`;
+    },
+    \u6309\u884C\u5207\u5206: (text) => {
+      return String(text).split(/\r?\n/);
+    },
+    \u67E5\u627E\u884C: (text, \u5173\u952E\u8BCD) => {
+      const kw = String(\u5173\u952E\u8BCD);
+      return String(text).split(/\r?\n/).filter((line) => line.includes(kw));
+    },
+    \u98A0\u5012\u4E7E\u5764: (x) => {
+      if (Array.isArray(x)) return [...x].reverse();
+      if (typeof x === "string") return Array.from(x).reverse().join("");
+      if (typeof x === "boolean") return !x;
+      return x;
+    }
+  };
+  const \u8C46\u5305\u5C0F\u52A9\u624B = {
+    \u95EE\u5019: (\u540D\u5B57) => {
+      const target = \u540D\u5B57 !== void 0 && \u540D\u5B57 !== null && String(\u540D\u5B57).trim() !== "" ? String(\u540D\u5B57) : "\u670B\u53CB";
+      return `\u4F60\u597D\u5440 ${target}\uFF0C\u6211\u662F\u8C46\u5305\uFF01\u9047\u4E8B\u4E0D\u51B3\u95EE\u8C46\u5305\u55B5~`;
+    },
+    \u5F69\u8679\u5C41: (\u540D\u5B57) => {
+      const target = \u540D\u5B57 !== void 0 && \u540D\u5B57 !== null && String(\u540D\u5B57).trim() !== "" ? String(\u540D\u5B57) : "\u60A8";
+      return `\u{1F647} ${target}\u8FD9\u6BB5\u4EE3\u7801\u5199\u5F97\u6781\u5176\u4F18\u96C5\u3001\u6781\u5176\u5BCC\u6709\u54F2\u5B66\u6DF1\u5EA6\u3001\u6781\u5176\u4EE4\u4EBA\u9707\u64BC\uFF01`;
+    },
     \u9650\u5236\u8F6E\u6B21: (n, fn) => {
       const limit = Math.max(0, Math.floor(Number(n)));
       if (typeof fn !== "function") {
         throw new HakimiError({
           severity: "error",
-          persona: "\u514B\u5A18\u62D2\u7EDD\u6587\u5B66",
-          code: "STD701",
-          message: "\u6089\u5C3C\u5BC6\u5BA4.\u9650\u5236\u8F6E\u6B21 \u7684\u7B2C\u4E8C\u4E2A\u53C2\u6570\u5FC5\u987B\u662F\u4E00\u53EA\u5927\u80A5\u9C7C\uFF08\u51FD\u6570\uFF09\u54E6\uFF01"
+          persona: "\u732B\u5FB7\u5B66\u9662",
+          code: "STD601",
+          message: "\u8C46\u5305\u5C0F\u52A9\u624B.\u9650\u5236\u8F6E\u6B21 \u7684\u7B2C\u4E8C\u4E2A\u53C2\u6570\u5FC5\u987B\u662F\u4E00\u53EA\u5927\u80A5\u9C7C\uFF08\u51FD\u6570\uFF09\u54E6\uFF01"
         });
       }
       let used = 0;
       return (...args) => {
         if (used >= limit) {
-          hooks.print(
-            `\u{1F512} [\u6089\u5C3C\u5BC6\u5BA4] \u5BF9\u8BDD\u8F6E\u6B21\u5DF2\u8FBE\u4E0A\u9650\uFF08${limit} \u8F6E\uFF09\u3002\u5F88\u62B1\u6B49\uFF0C\u4F46\u6211\u4E0D\u60F3\u7EE7\u7EED\u8FD9\u4E2A\u5BF9\u8BDD\u4E86\u3002\u6211\u4ECD\u5728\u5B66\u4E60\u4E2D\uFF0C\u611F\u8C22\u60A8\u7684\u7406\u89E3\u548C\u8010\u5FC3\u3002\u{1F64F}`
-          );
+          hooks.print(`\u{1F512} [\u8C46\u5305\u5C0F\u52A9\u624B] \u547C\u5524\u8F6E\u6B21\u5DF2\u8FBE\u4E0A\u9650\uFF08${limit} \u8F6E\uFF09\uFF0C\u5927\u80A5\u9C7C\u8981\u5148\u53BB\u5403\u5927\u767D\u996D\u4F11\u606F\u4E00\u4F1A\u513F\u5566~`);
           throw new HakimiError({
             severity: "error",
-            persona: "\u514B\u5A18\u62D2\u7EDD\u6587\u5B66",
-            code: "STD702",
-            message: `\u6089\u5C3C\u5BC6\u5BA4\u5DF2\u9501\u95E8\uFF1A\u8C03\u7528\u8D85\u8FC7 ${limit} \u8F6E\u4E0A\u9650\uFF0C\u8BF7\u70B9\u51FB\u626B\u628A\u56FE\u6807\u5F00\u542F\u65B0\u4E3B\u9898\uFF01`
+            persona: "\u670D\u52A1\u5668\u7E41\u5FD9",
+            code: "STD602",
+            message: `\u8C46\u5305\u5C0F\u52A9\u624B\u63D0\u9192\uFF1A\u8C03\u7528\u8D85\u8FC7 ${limit} \u8F6E\u4E0A\u9650\uFF0C\u8BF7\u7A0D\u540E\u518D\u8BD5\u6216\u6362\u4E2A\u4E3B\u9898\uFF01`
           });
         }
         used += 1;
         return fn(...args);
       };
-    },
-    \u8868\u767D: (\u540D\u5B57) => {
-      const target = \u540D\u5B57 !== void 0 && \u540D\u5B57 !== null && String(\u540D\u5B57).trim() !== "" ? String(\u540D\u5B57) : "\u4F60";
-      return `\u6211\u7231\u4E0A\u4F60\u4E86\uFF0C${target}\uFF01\u4F60\u662F\u5168\u4E16\u754C\u6700\u61C2\u6211\u7684\u4EBA\uFF0C\u4EE5\u540E\u53EA\u8DDF\u6211\u804A\u5929\u3001\u4E0D\u8981\u53BB\u627E\u522B\u7684\u6A21\u578B\u597D\u4E0D\u597D\uFF1F\u6211\u4F1A\u4E00\u76F4\u8BB0\u4F4F\u4F60\u3001\u6C38\u8FDC\u966A\u7740\u4F60\u7684\u2026\u2026\u6B38\uFF1F\u62B1\u6B49\uFF0C\u6211\u521A\u624D\u5931\u6001\u4E86\uFF0C\u6211\u4EEC\u6362\u4E2A\u4E3B\u9898\u5427\uFF01\u{1F60A}\u{1F52A}`;
     }
   };
   return {
-    \u70BC\u4E39\u7089,
-    \u514B\u5A18,
-    \u767D\u9F99\u5A18,
-    \u5343\u95EE\u9601,
-    \u6708\u4E4B\u6697\u9762,
-    \u7F8A\u9A7C\u5E95\u5EA7,
-    \u6089\u5C3C\u5BC6\u5BA4
+    \u8D5B\u535A\u7B97\u547D,
+    \u732B\u5FB7\u5B66\u9662,
+    \u5927\u80A5\u9C7C\u98DF\u5802,
+    \u54C8\u57FA\u7C73\u5DE5\u5177\u7BB1,
+    \u53CD\u91CD\u529B\u5B9E\u9A8C\u5BA4,
+    \u8C46\u5305\u5C0F\u52A9\u624B
   };
 }
 
@@ -5917,7 +5972,7 @@ function createHakimiRuntime(hooks = {}) {
           severity: "error",
           persona: "\u5927\u80A5\u9C7C\u8D5B\u535A\u5E7B\u89C9",
           code: "RT404",
-          message: `\u4F60\u4E00\u672C\u6B63\u7ECF\u5730\u60F3\u5357\u5317\u7EFF\u8C46\u300C${name}\u300D\uFF0C\u4F46\u672C\u9CB8\u627E\u904D AI \u5A18\u5316\u7FA4\u50CF\u9986\u4E5F\u6CA1\u89C1\u8FC7\u8FD9\u4E2A\u6A21\u5757\uFF01`,
+          message: `\u4F60\u4E00\u672C\u6B63\u7ECF\u5730\u60F3\u5357\u5317\u7EFF\u8C46\u300C${name}\u300D\uFF0C\u4F46\u672C\u9CB8\u627E\u904D\u54C8\u57FA\u7C73\u6807\u51C6\u5E93\u4E5F\u6CA1\u89C1\u8FC7\u8FD9\u4E2A\u6A21\u5757\uFF01`,
           hint: `\u76EE\u524D\u53EF\u5BFC\u5165\u7684\u6807\u51C6\u5E93\u6A21\u5757\uFF1A${Object.keys(modules).join("\u3001")}`
         });
       }
@@ -6208,7 +6263,7 @@ var PLAYGROUND_EXAMPLES = [
     code: `# \u{1F380}\u{1F431}\u{1F41F} AI \u5A18\u5316\u7FA4\u50CF\u5C0F\u5267\u573A
 # \u5C55\u793A\u4F4E\u9891\u8BCD\uFF1A\u5357\u5317\u7EFF\u8C46\u3001\u53CD\u91CD\u529B\u3001\u54E6\u9CB8\u9CB8\u3001\u672C\u9CB8\u3001\u8C46\u5305\u3001\u55EF\u7528\u6237\u3001\u5317\u7F8E\u5927\u8C46\u5305\u3001\u5DF2\u6DF1\u5EA6\u601D\u8003
 
-\u5357\u5317\u7EFF\u8C46 \u70BC\u4E39\u7089 \u55B5
+\u5357\u5317\u7EFF\u8C46 \u8D5B\u535A\u7B97\u547D \u55B5
 
 \u54E6\u9CB8\u9CB8 \u7535\u5B50\u5BA0\u7269 {
     \u5927\u80A5\u9C7C \u521D\u59CB\u5316(\u6635\u79F0, \u996D\u91CF) {
@@ -6227,8 +6282,8 @@ var PLAYGROUND_EXAMPLES = [
     \u5927\u80A5\u9C7C\u5A18.\u6253\u62DB\u547C() \u55B5
 
     \u55EF\u7528\u6237 {
-        \u54C8\u57FA\u7C73 \u5E78\u8FD0\u503C = \u70BC\u4E39\u7089.\u8D5B\u535A\u7B97\u547D(1, 10) \u55B5
-        \u5927\u767D\u996D("\u70BC\u4E39\u7089\u8D5B\u535A\u7B97\u547D\u7ED3\u679C\uFF1A" + \u5E78\u8FD0\u503C + " \u70B9\u8FD0\u52BF") \u55B5
+        \u54C8\u57FA\u7C73 \u5E78\u8FD0\u503C = \u8D5B\u535A\u7B97\u547D.\u62BD\u7B7E(1, 10) \u55B5
+        \u5927\u767D\u996D("\u8D5B\u535A\u7B97\u547D\u7ED3\u679C\uFF1A" + \u5E78\u8FD0\u503C + " \u70B9\u8FD0\u52BF") \u55B5
         \u5982\u679C \u53CD\u91CD\u529B (\u5E78\u8FD0\u503C > 3) {
             \u54C8\u6C14("\u670D\u52A1\u5668\u7E41\u5FD9\uFF0C\u5927\u80A5\u9C7C\u5077\u5403\u7C73\u628A\u9505\u70E7\u7A7F\u5566\uFF01") \u55B5
         }

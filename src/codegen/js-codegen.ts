@@ -23,8 +23,20 @@ export interface JSCodegenOptions {
 
 const INDENT = '  ';
 
-const BUILTIN_DESTRUCTURE =
-  'const { 大白饭, 豆包, 胖宝宝, 大狗叫, DeepSleep, 打窝, 蒸馏, 降智, 赛博算命, 范围, 数字, 文字 } = __hkm.builtins;';
+const BUILTIN_NAMES = [
+  '大白饭',
+  '豆包',
+  '胖宝宝',
+  '大狗叫',
+  'DeepSleep',
+  '打窝',
+  '蒸馏',
+  '降智',
+  '赛博算命',
+  '范围',
+  '数字',
+  '文字',
+] as const;
 
 const VALID_JS_IDENTIFIER_RE = /^[\p{ID_Start}$_][\p{ID_Continue}$]*$/u;
 
@@ -75,7 +87,22 @@ class JSCodeGenerator {
       headerLines.push('const __hkm = createHakimiRuntime();');
     }
 
-    headerLines.push(BUILTIN_DESTRUCTURE);
+    const shadowed = new Set<string>();
+    for (const stmt of program.body) {
+      if (stmt.kind === 'ImportStmt') {
+        if (stmt.namedImports) {
+          for (const n of stmt.namedImports) shadowed.add(n);
+        } else {
+          shadowed.add(stmt.alias ?? sanitizeImportBinding(stmt.moduleName));
+        }
+      } else if (stmt.kind === 'VarDecl' || stmt.kind === 'FunctionDecl' || stmt.kind === 'ClassDecl') {
+        shadowed.add(stmt.name);
+      }
+    }
+    const activeBuiltins = BUILTIN_NAMES.filter((name) => !shadowed.has(name));
+    if (activeBuiltins.length > 0) {
+      headerLines.push(`const { ${activeBuiltins.join(', ')} } = __hkm.builtins;`);
+    }
 
     const bodyLines = this.emitStatementList(program.body, true);
 

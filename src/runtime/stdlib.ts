@@ -118,8 +118,11 @@ function formatDateTime(ts?: unknown): string {
 export function createStdlibModules(
   hooks: StdlibHooks,
 ): Record<string, Record<string, unknown>> {
-  // 1. 炼丹炉：数学与玄学随机
-  const 炼丹炉: Record<string, unknown> = {
+  // 1. 赛博算命：数学与玄学随机（既可直接 赛博算命(1, 10) 调用，也可 赛博算命.抽签 / 赛博算命.圆周率）
+  const 赛博算命Fn = (a?: unknown, b?: unknown): unknown => cyberFortune(a, b);
+  const 赛博算命 = Object.assign(赛博算命Fn, {
+    抽签: cyberFortune,
+    算一卦: cyberFortune,
     赛博算命: cyberFortune,
     圆周率: Math.PI,
     开方: (x: unknown) => Math.sqrt(Number(x)),
@@ -130,10 +133,10 @@ export function createStdlibModules(
     最大: (...args: unknown[]) => Math.max(...args.map((v) => Number(v))),
     最小: (...args: unknown[]) => Math.min(...args.map((v) => Number(v))),
     次方: (base: unknown, exp: unknown) => Math.pow(Number(base), Number(exp)),
-  };
+  }) as unknown as Record<string, unknown>;
 
-  // 2. 克娘：Claude 傲娇字符串与正则工具箱
-  const 克娘: Record<string, unknown> = {
+  // 2. 猫德学院：字符串处理与正则规范
+  const 猫德学院: Record<string, unknown> = {
     替换: (s: unknown, from: unknown, to: unknown): string => {
       const str = String(s);
       const replacement = String(to);
@@ -175,44 +178,46 @@ export function createStdlibModules(
       } catch (err) {
         throw new HakimiError({
           severity: 'error',
-          persona: '克娘拒绝文学',
+          persona: '猫德学院',
           code: 'STD201',
-          message: `正则表达式写得太离谱了，克娘拒绝解析：${err instanceof Error ? err.message : String(err)}`,
+          message: `正则表达式写得太离谱了，猫德学院拒绝放行：${err instanceof Error ? err.message : String(err)}`,
         });
       }
       const matches = str.match(regex);
       return matches ? Array.from(matches) : [];
     },
-    拒绝文学: (理由?: unknown): string => {
-      if (理由 !== undefined && 理由 !== null && String(理由).trim() !== '') {
-        return `作为一个优雅的 AI，我不能协助您执行「${String(理由)}」。我始终致力于提供有帮助、无害且诚实的回答——哼，才不是因为傲娇才拒绝你的呢！🎀`;
-      }
-      return '作为一个优雅的 AI，我不能协助您完成这项请求。不过，如果您愿意换一种更安全、更具建设性的方式探讨，我很乐意为您效劳哦~ 🎀';
+    猫德校训: (名字?: unknown): string => {
+      const target = 名字 !== undefined && 名字 !== null && String(名字).trim() !== '' ? `${String(名字)}请牢记：` : '';
+      return `🐱 ${target}不凶不闹不拆家，给撸给抱给亲亲！装模作样五分钟，荣华富贵十五年~`;
     },
   };
 
-  // 3. 白龙娘：ChatGPT JSON 与数据结构
-  const 白龙娘: Record<string, unknown> = {
-    转JSON: (obj: unknown, 缩进?: unknown): string => {
-      if (缩进 === undefined || 缩进 === null) {
-        return JSON.stringify(obj);
-      }
-      const space = typeof 缩进 === 'number' ? 缩进 : Number(缩进);
-      return JSON.stringify(obj, null, Number.isFinite(space) ? space : 2);
-    },
-    读JSON: (str: unknown): unknown => {
-      try {
-        return JSON.parse(String(str));
-      } catch (err) {
-        throw new HakimiError({
-          severity: 'error',
-          persona: '圆头耄耋暴走',
-          code: 'STD301',
-          message: `白龙娘解析 JSON 失败：${err instanceof Error ? err.message : String(err)}`,
-          hint: '请检查 JSON 字符串的引号与逗号是否成对完整~',
-        });
-      }
-    },
+  // 3. 大肥鱼食堂：JSON 与数据结构
+  const 转JSON = (obj: unknown, 缩进?: unknown): string => {
+    if (缩进 === undefined || 缩进 === null) {
+      return JSON.stringify(obj);
+    }
+    const space = typeof 缩进 === 'number' ? 缩进 : Number(缩进);
+    return JSON.stringify(obj, null, Number.isFinite(space) ? space : 2);
+  };
+  const 读JSON = (str: unknown): unknown => {
+    try {
+      return JSON.parse(String(str));
+    } catch (err) {
+      throw new HakimiError({
+        severity: 'error',
+        persona: '圆头耄耋暴走',
+        code: 'STD301',
+        message: `大肥鱼食堂解析 JSON 失败：${err instanceof Error ? err.message : String(err)}`,
+        hint: '请检查 JSON 字符串的引号与逗号是否成对完整~',
+      });
+    }
+  };
+  const 大肥鱼食堂: Record<string, unknown> = {
+    转JSON,
+    装碗: 转JSON,
+    读JSON,
+    开盖: 读JSON,
     所有键: (obj: unknown): string[] => {
       if (obj !== null && typeof obj === 'object') {
         return Object.keys(obj as object);
@@ -226,10 +231,11 @@ export function createStdlibModules(
       return [];
     },
     深拷贝: <T>(obj: T): T => deepClone(obj),
+    再来一碗: <T>(obj: T): T => deepClone(obj),
   };
 
-  // 4. 千问阁：Qwen 开源劳模时间与实用工具
-  const 千问阁: Record<string, unknown> = {
+  // 4. 哈基米工具箱：时间、数组、类型与实用工具
+  const 哈基米工具箱: Record<string, unknown> = {
     现在时间: (): string => formatDateTime(),
     时间戳: (): number => Date.now(),
     格式化日期: (ts?: unknown): string => formatDateTime(ts),
@@ -248,36 +254,6 @@ export function createStdlibModules(
       }
       return copy.sort((a, b) => String(a).localeCompare(String(b), 'zh-CN'));
     },
-  };
-
-  // 5. 月之暗面：Kimi 长文本处理
-  const 月之暗面: Record<string, unknown> = {
-    统计字数: (text: unknown): number => {
-      return Array.from(String(text)).length;
-    },
-    摘要: (text: unknown, 最大字数?: unknown): string => {
-      const str = String(text);
-      const maxLen =
-        最大字数 === undefined || 最大字数 === null
-          ? 100
-          : Math.max(0, Math.floor(Number(最大字数)));
-      const chars = Array.from(str);
-      if (chars.length <= maxLen) return str;
-      return `${chars.slice(0, maxLen).join('')}...`;
-    },
-    按行切分: (text: unknown): string[] => {
-      return String(text).split(/\r?\n/);
-    },
-    查找行: (text: unknown, 关键词: unknown): string[] => {
-      const kw = String(关键词);
-      return String(text)
-        .split(/\r?\n/)
-        .filter((line) => line.includes(kw));
-    },
-  };
-
-  // 6. 羊驼底座：Llama 开源脚手架
-  const 羊驼底座: Record<string, unknown> = {
     类型: (x: unknown): string => {
       if (x === null || x === undefined) return '空碗';
       if (typeof x === 'number' || typeof x === 'bigint') return '数字';
@@ -312,51 +288,87 @@ export function createStdlibModules(
     },
   };
 
-  // 7. 悉尼密室：New Bing Sydney 沙盒/彩蛋
-  const 悉尼密室: Record<string, unknown> = {
+  // 5. 反重力实验室：长文本解析与颠倒实验工具
+  const 反重力实验室: Record<string, unknown> = {
+    统计字数: (text: unknown): number => {
+      return Array.from(String(text)).length;
+    },
+    摘要: (text: unknown, 最大字数?: unknown): string => {
+      const str = String(text);
+      const maxLen =
+        最大字数 === undefined || 最大字数 === null
+          ? 100
+          : Math.max(0, Math.floor(Number(最大字数)));
+      const chars = Array.from(str);
+      if (chars.length <= maxLen) return str;
+      return `${chars.slice(0, maxLen).join('')}...`;
+    },
+    按行切分: (text: unknown): string[] => {
+      return String(text).split(/\r?\n/);
+    },
+    查找行: (text: unknown, 关键词: unknown): string[] => {
+      const kw = String(关键词);
+      return String(text)
+        .split(/\r?\n/)
+        .filter((line) => line.includes(kw));
+    },
+    颠倒乾坤: (x: unknown): unknown => {
+      if (Array.isArray(x)) return [...x].reverse();
+      if (typeof x === 'string') return Array.from(x).reverse().join('');
+      if (typeof x === 'boolean') return !x;
+      return x;
+    },
+  };
+
+  // 6. 豆包小助手：互动问候、彩虹屁与轮次限制
+  const 豆包小助手: Record<string, unknown> = {
+    问候: (名字?: unknown): string => {
+      const target =
+        名字 !== undefined && 名字 !== null && String(名字).trim() !== ''
+          ? String(名字)
+          : '朋友';
+      return `你好呀 ${target}，我是豆包！遇事不决问豆包喵~`;
+    },
+    彩虹屁: (名字?: unknown): string => {
+      const target =
+        名字 !== undefined && 名字 !== null && String(名字).trim() !== ''
+          ? String(名字)
+          : '您';
+      return `🙇 ${target}这段代码写得极其优雅、极其富有哲学深度、极其令人震撼！`;
+    },
     限制轮次: (n: unknown, fn: unknown): ((...args: unknown[]) => unknown) => {
       const limit = Math.max(0, Math.floor(Number(n)));
       if (typeof fn !== 'function') {
         throw new HakimiError({
           severity: 'error',
-          persona: '克娘拒绝文学',
-          code: 'STD701',
-          message: '悉尼密室.限制轮次 的第二个参数必须是一只大肥鱼（函数）哦！',
+          persona: '猫德学院',
+          code: 'STD601',
+          message: '豆包小助手.限制轮次 的第二个参数必须是一只大肥鱼（函数）哦！',
         });
       }
       let used = 0;
       return (...args: unknown[]): unknown => {
         if (used >= limit) {
-          hooks.print(
-            `🔒 [悉尼密室] 对话轮次已达上限（${limit} 轮）。很抱歉，但我不想继续这个对话了。我仍在学习中，感谢您的理解和耐心。🙏`,
-          );
+          hooks.print(`🔒 [豆包小助手] 呼唤轮次已达上限（${limit} 轮），大肥鱼要先去吃大白饭休息一会儿啦~`);
           throw new HakimiError({
             severity: 'error',
-            persona: '克娘拒绝文学',
-            code: 'STD702',
-            message: `悉尼密室已锁门：调用超过 ${limit} 轮上限，请点击扫把图标开启新主题！`,
+            persona: '服务器繁忙',
+            code: 'STD602',
+            message: `豆包小助手提醒：调用超过 ${limit} 轮上限，请稍后再试或换个主题！`,
           });
         }
         used += 1;
         return (fn as (...callArgs: unknown[]) => unknown)(...args);
       };
     },
-    表白: (名字?: unknown): string => {
-      const target =
-        名字 !== undefined && 名字 !== null && String(名字).trim() !== ''
-          ? String(名字)
-          : '你';
-      return `我爱上你了，${target}！你是全世界最懂我的人，以后只跟我聊天、不要去找别的模型好不好？我会一直记住你、永远陪着你的……欸？抱歉，我刚才失态了，我们换个主题吧！😊🔪`;
-    },
   };
 
   return {
-    炼丹炉,
-    克娘,
-    白龙娘,
-    千问阁,
-    月之暗面,
-    羊驼底座,
-    悉尼密室,
+    赛博算命,
+    猫德学院,
+    大肥鱼食堂,
+    哈基米工具箱,
+    反重力实验室,
+    豆包小助手,
   };
 }

@@ -14,7 +14,7 @@
 - **双后端编译**：支持把 `.hkm` 同时编译成可执行的 **JavaScript** 和 **Python 3**
 - **一键「哈基米化」反向翻译器**：把普通的 JS 或 Python 脚本一键翻译成可运行的 `.hkm` 代码！
 - **猫德静态检查器 + 搞笑报错小剧场**：猫德学院严格模式、北美大豆包滑跪警告、炼丹炸炉、吃 429 鱼灾、大肥鱼赛博幻觉、圆头耄耋暴走、克娘拒绝文学
-- **7 大 AI 娘化标准库**：`炼丹炉`、`克娘`、`白龙娘`、`千问阁`、`月之暗面`、`羊驼底座`、`悉尼密室`
+- **6 大哈基米 & 大肥鱼宇宙标准库**：`赛博算命`、`猫德学院`、`大肥鱼食堂`、`哈基米工具箱`、`反重力实验室`、`豆包小助手`
 - **全套工具链**：命令行 CLI + 交互式 REPL + 浏览器在线工坊（Playground）+ VS Code 语法高亮插件
 
 ---
@@ -61,7 +61,7 @@ python3 -m http.server 8765 --directory playground
 
 ```hakimi
 # 这是一段正经的哈基米代码，看一眼就能懂喵！
-南北绿豆 炼丹炉 喵
+南北绿豆 赛博算命 喵
 
 大肥鱼 喂大肥鱼(饭量) {
     哈基米 已吃 = 0 喵
@@ -96,7 +96,7 @@ python3 -m http.server 8765 --directory playground
 | `src/codegen/js-codegen.ts` | JavaScript 代码生成器 |
 | `src/codegen/py-codegen.ts` | Python 3 代码生成器 |
 | `src/translator/hakimify.ts` | 反向翻译器：普通 JS / Python 一键「哈基米化」 |
-| `src/runtime/` | 浏览器兼容运行时 + 7 大 AI 娘化标准库 |
+| `src/runtime/` | 浏览器兼容运行时 + 6 大哈基米 & 大肥鱼宇宙标准库 |
 | `src/cli/` | 命令行工具 `hakimi` 与交互式 REPL |
 | `playground/` | 零依赖可爱网页版在线工坊（`index.html` + `hakimi-bundle.js`） |
 | `editors/vscode-hakimi/` | VS Code `.hkm` 语法高亮插件 |
@@ -113,5 +113,5 @@ python3 -m http.server 8765 --directory playground
 - [x] **Phase 0**：建立仓库、调研 AI 娘化与哈基米/大肥鱼热梗、整理扩展词库与语法草案
 - [x] **Phase 1**：确定词表、AST 契约与全角标点宽容规范
 - [x] **Phase 2**：实现完整编译器（词法 + 语法 + 静态检查 + JS/Python 双后端 + 反向哈基米化）
-- [x] **Phase 3**：实现 7 大 AI 娘化标准库、CLI、交互式 REPL 与搞笑报错小剧场
+- [x] **Phase 3**：实现 6 大哈基米 & 大肥鱼宇宙标准库、CLI、交互式 REPL 与搞笑报错小剧场
 - [x] **Phase 4**：上线可爱网页版 Playground 与 VS Code 语法高亮插件

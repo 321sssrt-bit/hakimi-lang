@@ -298,25 +298,25 @@ describe('2. 语法分析器 (Parser)', () => {
 
   it('能解析 南北绿豆 与 白嫖 模块导入语句', () => {
     const source = `
-      南北绿豆 炼丹炉 喵
-      南北绿豆 克娘 叫 小克 喵
-      白嫖 白龙娘 的 转JSON, 读JSON 喵
+      南北绿豆 赛博算命 喵
+      南北绿豆 猫德学院 叫 猫院 喵
+      白嫖 大肥鱼食堂 的 转JSON, 读JSON 喵
     `;
     const { program, diagnostics } = parseSource(source);
     assert.equal(diagnostics.length, 0);
 
     const imp1 = program.body[0] as ImportStmt;
     assert.equal(imp1.kind, 'ImportStmt');
-    assert.equal(imp1.moduleName, '炼丹炉');
+    assert.equal(imp1.moduleName, '赛博算命');
     assert.equal(imp1.alias, null);
     assert.equal(imp1.namedImports, null);
 
     const imp2 = program.body[1] as ImportStmt;
-    assert.equal(imp2.moduleName, '克娘');
-    assert.equal(imp2.alias, '小克');
+    assert.equal(imp2.moduleName, '猫德学院');
+    assert.equal(imp2.alias, '猫院');
 
     const imp3 = program.body[2] as ImportStmt;
-    assert.equal(imp3.moduleName, '白龙娘');
+    assert.equal(imp3.moduleName, '大肥鱼食堂');
     assert.deepEqual(imp3.namedImports, ['转JSON', '读JSON']);
   });
 
@@ -572,22 +572,29 @@ describe('4. JS 后端编译与运行时执行', () => {
     assert.deepEqual(res.output, ['幻觉', '满血', '[4, 3, 2, 1]', '[1, 2, 3, 4]', 'cba']);
   });
 
-  it('支持标准库 炼丹炉.赛博算命 / 克娘 / 白龙娘 及内置 胖宝宝 / 大狗叫', async () => {
+  it('支持标准库 赛博算命 / 猫德学院 / 大肥鱼食堂 / 哈基米工具箱 / 反重力实验室 / 豆包小助手 及内置 胖宝宝 / 大狗叫', async () => {
     const source = `
-      南北绿豆 炼丹炉 喵
-      南北绿豆 克娘 喵
-      南北绿豆 白龙娘 喵
+      南北绿豆 赛博算命 喵
+      南北绿豆 猫德学院 喵
+      南北绿豆 大肥鱼食堂 喵
+      南北绿豆 哈基米工具箱 喵
+      南北绿豆 反重力实验室 喵
+      南北绿豆 豆包小助手 喵
 
-      哈基米 运势 = 炼丹炉.赛博算命(1, 10) 喵
+      哈基米 运势 = 赛博算命.抽签(1, 10) 喵
       大白饭(运势 >= 1 并且 运势 <= 10) 喵
 
-      哈基米 替换后 = 克娘.替换("hello world", "world", "hakimi") 喵
+      哈基米 替换后 = 猫德学院.替换("hello world", "world", "hakimi") 喵
       大白饭(替换后) 喵
-      大白饭(克娘.包含(替换后, "hakimi")) 喵
+      大白饭(猫德学院.包含(替换后, "hakimi")) 喵
 
-      哈基米 序列化 = 白龙娘.转JSON({ 名字: "哈基米", 满血: 满血 }) 喵
-      哈基米 解析回 = 白龙娘.读JSON(序列化) 喵
+      哈基米 序列化 = 大肥鱼食堂.转JSON({ 名字: "哈基米", 满血: 满血 }) 喵
+      哈基米 解析回 = 大肥鱼食堂.读JSON(序列化) 喵
       大白饭(解析回.名字) 喵
+
+      大白饭(哈基米工具箱.类型(解析回)) 喵
+      大白饭(反重力实验室.颠倒乾坤("鱼肥大")) 喵
+      大白饭(豆包小助手.问候("哈基米")) 喵
 
       大白饭(胖宝宝([10, 20, 30, 40])) 喵
       大白饭(胖宝宝("哈基米")) 喵
@@ -600,6 +607,9 @@ describe('4. JS 后端编译与运行时执行', () => {
       'hello hakimi',
       '满血',
       '哈基米',
+      '对象',
+      '大肥鱼',
+      '你好呀 哈基米，我是豆包！遇事不决问豆包喵~',
       '4',
       '3',
       'MANBO！！！',

@@ -332,7 +332,7 @@ export function createHakimiRuntime(hooks: RuntimeHooks = {}): HakimiRuntime {
           severity: 'error',
           persona: '大肥鱼赛博幻觉',
           code: 'RT404',
-          message: `你一本正经地想南北绿豆「${name}」，但本鲸找遍 AI 娘化群像馆也没见过这个模块！`,
+          message: `你一本正经地想南北绿豆「${name}」，但本鲸找遍哈基米标准库也没见过这个模块！`,
           hint: `目前可导入的标准库模块：${Object.keys(modules).join('、')}`,
         });
       }

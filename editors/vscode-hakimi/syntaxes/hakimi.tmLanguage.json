@@ -188,7 +188,7 @@
       "patterns": [
         {
           "name": "support.class.stdlib.hakimi",
-          "match": "(?<![\\p{L}\\p{N}_])(?:炼丹炉|克娘|白龙娘|千问阁|月之暗面|羊驼底座|悉尼密室)(?![\\p{L}\\p{N}_])"
+          "match": "(?<![\\p{L}\\p{N}_])(?:赛博算命|猫德学院|大肥鱼食堂|哈基米工具箱|反重力实验室|豆包小助手)(?![\\p{L}\\p{N}_])"
         },
         {
           "name": "support.function.builtin.hakimi",

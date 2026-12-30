@@ -620,7 +620,7 @@ class Parser {
     const moduleTok = this.expectModuleName(
       'HKM1017',
       `「南北绿豆」后面需要模块名，却遇到了「${this.current().value || this.current().type}」`,
-      '例如：南北绿豆 炼丹炉 喵',
+      '例如：南北绿豆 赛博算命 喵',
     );
 
     let alias: string | null = null;
@@ -630,7 +630,7 @@ class Parser {
       const aliasTok = this.expectIdentifier(
         'HKM1018',
         `「叫」后面需要一个别名，却遇到了「${this.current().value || this.current().type}」`,
-        '例如：南北绿豆 炼丹炉 叫 炉子 喵',
+        '例如：南北绿豆 赛博算命 叫 算命 喵',
       );
       alias = aliasTok.value;
       lastSpan = aliasTok.span;
@@ -653,7 +653,7 @@ class Parser {
     const moduleTok = this.expectModuleName(
       'HKM1019',
       `「白嫖」后面需要模块名，却遇到了「${this.current().value || this.current().type}」`,
-      '例如：白嫖 炼丹炉 的 赛博算命 喵',
+      '例如：白嫖 赛博算命 的 抽签 喵',
     );
 
     this.expect(
@@ -1380,7 +1380,7 @@ class Parser {
         const propTok = this.expectPropertyName(
           'HKM1034',
           `点号「.」后面需要属性名，却遇到了「${this.current().value || this.current().type}」`,
-          '例如：本鲸.昵称 或 炼丹炉.赛博算命',
+          '例如：本鲸.昵称 或 赛博算命.抽签',
         );
         expr = {
           kind: 'MemberExpr',

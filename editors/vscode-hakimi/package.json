@@ -1,0 +1,46 @@
+{
+  "name": "hakimi-lang",
+  "displayName": "哈基米语言 (Hakimi Lang)",
+  "description": "为哈基米语言 (.hkm) 提供完整的语法高亮、注释切换与中英文括号引号自动配对支持 🐱🐟🍚",
+  "version": "0.1.0",
+  "publisher": "hakimi-lang",
+  "license": "MIT",
+  "engines": {
+    "vscode": "^1.80.0"
+  },
+  "categories": [
+    "Programming Languages"
+  ],
+  "keywords": [
+    "hakimi",
+    "hkm",
+    "哈基米",
+    "大肥鱼",
+    "chinese",
+    "programming-language"
+  ],
+  "contributes": {
+    "languages": [
+      {
+        "id": "hakimi",
+        "aliases": [
+          "Hakimi",
+          "hakimi",
+          "哈基米",
+          "哈基米语言"
+        ],
+        "extensions": [
+          ".hkm"
+        ],
+        "configuration": "./language-configuration.json"
+      }
+    ],
+    "grammars": [
+      {
+        "language": "hakimi",
+        "scopeName": "source.hakimi",
+        "path": "./syntaxes/hakimi.tmLanguage.json"
+      }
+    ]
+  }
+}

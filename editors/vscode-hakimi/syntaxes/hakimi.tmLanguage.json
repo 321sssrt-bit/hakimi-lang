@@ -1,0 +1,260 @@
+{
+  "$schema": "https://raw.githubusercontent.com/martinring/tmlanguage/master/tmlanguage.json",
+  "name": "Hakimi Lang (哈基米语言)",
+  "scopeName": "source.hakimi",
+  "fileTypes": [
+    "hkm"
+  ],
+  "patterns": [
+    { "include": "#comments" },
+    { "include": "#strings" },
+    { "include": "#numbers" },
+    { "include": "#declarations" },
+    { "include": "#keywords" },
+    { "include": "#constants" },
+    { "include": "#stdlib" },
+    { "include": "#operators" },
+    { "include": "#punctuation" }
+  ],
+  "repository": {
+    "comments": {
+      "patterns": [
+        {
+          "name": "comment.block.hakimi",
+          "begin": "/\\*",
+          "end": "\\*/",
+          "beginCaptures": {
+            "0": { "name": "punctuation.definition.comment.begin.hakimi" }
+          },
+          "endCaptures": {
+            "0": { "name": "punctuation.definition.comment.end.hakimi" }
+          }
+        },
+        {
+          "name": "comment.line.double-slash.hakimi",
+          "match": "//.*$"
+        },
+        {
+          "name": "comment.line.number-sign.hakimi",
+          "match": "#.*$"
+        }
+      ]
+    },
+    "strings": {
+      "patterns": [
+        {
+          "name": "string.quoted.double.hakimi",
+          "begin": "\"",
+          "end": "\"",
+          "patterns": [
+            {
+              "name": "constant.character.escape.hakimi",
+              "match": "\\\\."
+            }
+          ]
+        },
+        {
+          "name": "string.quoted.single.hakimi",
+          "begin": "'",
+          "end": "'",
+          "patterns": [
+            {
+              "name": "constant.character.escape.hakimi",
+              "match": "\\\\."
+            }
+          ]
+        },
+        {
+          "name": "string.quoted.double.fullwidth.hakimi",
+          "begin": "“",
+          "end": "”",
+          "patterns": [
+            {
+              "name": "constant.character.escape.hakimi",
+              "match": "\\\\."
+            }
+          ]
+        },
+        {
+          "name": "string.quoted.single.fullwidth.hakimi",
+          "begin": "‘",
+          "end": "’",
+          "patterns": [
+            {
+              "name": "constant.character.escape.hakimi",
+              "match": "\\\\."
+            }
+          ]
+        },
+        {
+          "name": "string.quoted.corner.hakimi",
+          "begin": "「",
+          "end": "」",
+          "patterns": [
+            {
+              "name": "constant.character.escape.hakimi",
+              "match": "\\\\."
+            }
+          ]
+        }
+      ]
+    },
+    "numbers": {
+      "patterns": [
+        {
+          "name": "constant.numeric.float.hakimi",
+          "match": "(?<![\\p{L}\\p{N}_])\\d+\\.\\d+(?![\\p{L}\\p{N}_])"
+        },
+        {
+          "name": "constant.numeric.integer.hakimi",
+          "match": "(?<![\\p{L}\\p{N}_])\\d+(?![\\p{L}\\p{N}_])"
+        }
+      ]
+    },
+    "declarations": {
+      "patterns": [
+        {
+          "match": "(?<![\\p{L}\\p{N}_])(大肥鱼)\\s+([\\p{L}_][\\p{L}\\p{N}_]*)",
+          "captures": {
+            "1": { "name": "storage.type.function.hakimi" },
+            "2": { "name": "entity.name.function.hakimi" }
+          }
+        },
+        {
+          "match": "(?<![\\p{L}\\p{N}_])(哦鲸鲸)\\s+([\\p{L}_][\\p{L}\\p{N}_]*)",
+          "captures": {
+            "1": { "name": "storage.type.class.hakimi" },
+            "2": { "name": "entity.name.type.class.hakimi" }
+          }
+        },
+        {
+          "match": "(?<![\\p{L}\\p{N}_])(哈基米)\\s+([\\p{L}_][\\p{L}\\p{N}_]*)",
+          "captures": {
+            "1": { "name": "storage.type.var.hakimi" },
+            "2": { "name": "variable.other.declaration.hakimi" }
+          }
+        }
+      ]
+    },
+    "keywords": {
+      "patterns": [
+        {
+          "name": "keyword.other.miao.hakimi",
+          "match": "(?<![\\p{L}\\p{N}_])喵(?![\\p{L}\\p{N}_])"
+        },
+        {
+          "name": "storage.type.hakimi",
+          "match": "(?<![\\p{L}\\p{N}_])(?:哈基米|大肥鱼|哦鲸鲸|猫德学院)(?![\\p{L}\\p{N}_])"
+        },
+        {
+          "name": "storage.modifier.hakimi",
+          "match": "(?<![\\p{L}\\p{N}_])(?:反重力|开源菩萨|闭源|继承|新建)(?![\\p{L}\\p{N}_])"
+        },
+        {
+          "name": "keyword.control.flow.hakimi",
+          "match": "(?<![\\p{L}\\p{N}_])(?:曼波|如果|阿西噶|否则|我去吃饭了|在|摸鱼|吃饱了|嗯用户|北美大豆包|已深度思考|哈气|彻底怒了|压库乃鲁|画大饼|拔网线|外包|换个主题|叮咚鸡)(?![\\p{L}\\p{N}_])"
+        },
+        {
+          "name": "keyword.control.import.hakimi",
+          "match": "(?<![\\p{L}\\p{N}_])(?:南北绿豆|白嫖|的|叫)(?![\\p{L}\\p{N}_])"
+        },
+        {
+          "name": "keyword.operator.word.hakimi",
+          "match": "(?<![\\p{L}\\p{N}_])(?:又极其|极其|并且|或者|干饭)(?![\\p{L}\\p{N}_])"
+        }
+      ]
+    },
+    "constants": {
+      "patterns": [
+        {
+          "name": "constant.language.boolean.true.hakimi",
+          "match": "(?<![\\p{L}\\p{N}_])满血(?![\\p{L}\\p{N}_])"
+        },
+        {
+          "name": "constant.language.boolean.false.hakimi",
+          "match": "(?<![\\p{L}\\p{N}_])幻觉(?![\\p{L}\\p{N}_])"
+        },
+        {
+          "name": "constant.language.null.hakimi",
+          "match": "(?<![\\p{L}\\p{N}_])(?:空碗|中间迷失)(?![\\p{L}\\p{N}_])"
+        },
+        {
+          "name": "variable.language.this.hakimi",
+          "match": "(?<![\\p{L}\\p{N}_])(?:本鲸|本喵)(?![\\p{L}\\p{N}_])"
+        }
+      ]
+    },
+    "stdlib": {
+      "patterns": [
+        {
+          "name": "support.class.stdlib.hakimi",
+          "match": "(?<![\\p{L}\\p{N}_])(?:炼丹炉|克娘|白龙娘|千问阁|月之暗面|羊驼底座|悉尼密室)(?![\\p{L}\\p{N}_])"
+        },
+        {
+          "name": "support.function.builtin.hakimi",
+          "match": "(?<![\\p{L}\\p{N}_])(?:大白饭|豆包|胖宝宝|大狗叫|DeepSleep|打窝|赛博算命|蒸馏|降智|破甲|越狱|初始化)(?![\\p{L}\\p{N}_])"
+        }
+      ]
+    },
+    "operators": {
+      "patterns": [
+        {
+          "name": "keyword.operator.arrow.hakimi",
+          "match": "=>"
+        },
+        {
+          "name": "keyword.operator.comparison.hakimi",
+          "match": "==|!=|<=|>=|<|>"
+        },
+        {
+          "name": "keyword.operator.assignment.hakimi",
+          "match": "\\+=|-=|="
+        },
+        {
+          "name": "keyword.operator.arithmetic.hakimi",
+          "match": "\\+|-|\\*|/|%"
+        },
+        {
+          "name": "keyword.operator.logical.hakimi",
+          "match": "!"
+        }
+      ]
+    },
+    "punctuation": {
+      "patterns": [
+        {
+          "name": "punctuation.section.block.begin.hakimi",
+          "match": "\\{"
+        },
+        {
+          "name": "punctuation.section.block.end.hakimi",
+          "match": "\\}"
+        },
+        {
+          "name": "punctuation.section.parens.hakimi",
+          "match": "[()（）]"
+        },
+        {
+          "name": "punctuation.section.brackets.hakimi",
+          "match": "[\\[\\]【】]"
+        },
+        {
+          "name": "punctuation.separator.comma.hakimi",
+          "match": "[,，]"
+        },
+        {
+          "name": "punctuation.separator.colon.hakimi",
+          "match": "[:：]"
+        },
+        {
+          "name": "punctuation.terminator.semicolon.hakimi",
+          "match": "[;；]"
+        },
+        {
+          "name": "punctuation.accessor.dot.hakimi",
+          "match": "\\."
+        }
+      ]
+    }
+  }
+}

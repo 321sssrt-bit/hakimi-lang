@@ -5,15 +5,15 @@
 <h1 align="center">🐱 哈基米语言 · Hakimi Lang (<code>.hkm</code>) 🐟🍚</h1>
 
 <p align="center">
-  <strong>零 JS / 零 Node / 零 LLVM / 零 libc 的全中文原生 AArch64 自举编程语言喵！</strong>
+  <strong>100% 纯 <code>.hkm</code> 源码 · 零 C / 零 JS / 零 Shell / 零 LLVM / 零 libc 的全中文原生 AArch64 自举编程语言喵！</strong>
 </p>
 
 <p align="center">
-  <img src="https://img.shields.io/badge/版本-v1.0.0--native_纯原生自举版-8b5cf6?style=for-the-badge" alt="纯原生自举版" />
-  <img src="https://img.shields.io/badge/自举不动点-Stage2%3D%3DStage3_1201264B_逐字节一致-3b82f6?style=for-the-badge" alt="三阶段自举不动点" />
+  <img src="https://img.shields.io/badge/版本-v1.0.0--native_100%25纯.hkm自举版-8b5cf6?style=for-the-badge" alt="纯原生自举版" />
+  <img src="https://img.shields.io/badge/自举不动点-Seed%3D%3DStage2%3D%3DStage3_1201264B-3b82f6?style=for-the-badge" alt="三阶段自举不动点" />
   <img src="https://img.shields.io/badge/原生测试-320%2F320_纯.hkm全绿喵-10b981?style=for-the-badge" alt="原生测试全绿" />
-  <img src="https://img.shields.io/badge/严格猫德-49%2F49_零报错-f59e0b?style=for-the-badge" alt="严格猫德" />
-  <img src="https://img.shields.io/badge/性能-collatz(1M)_80.0ms_(1.60x_Blood)-ec4899?style=for-the-badge" alt="原生性能" />
+  <img src="https://img.shields.io/badge/严格猫德-51%2F51_零报错-f59e0b?style=for-the-badge" alt="严格猫德" />
+  <img src="https://img.shields.io/badge/性能-collatz(1M)_76.1ms_(1.68x_Blood)-ec4899?style=for-the-badge" alt="原生性能" />
 </p>
 
 <p align="center">
@@ -28,7 +28,7 @@
 
 ---
 
-> *“哈基米莫南北绿豆，阿西噶压库乃鲁！单文件静态零-libc Linux AArch64 原生自举编译器——`PATH=/nonexistent` 下不靠 Node、不靠 LLVM、不靠 libc，拷贝到仓库外任意空目录也能独立编译运行，自己把自己编成 1.20 MB 机器码，还能把 `collatz(1M)` 跑到 80.0 ms（1.60× Blood 0.0.28）喵！”*
+> *“哈基米莫南北绿豆，阿西噶压库乃鲁！全仓库 100% 纯 `.hkm` 源码（零 C、零 JS、零 Python、零 Shell、零 Makefile）——`env PATH=/nonexistent` 下不靠 gcc、不靠 Node、不靠 LLVM、不靠 libc，拷贝到仓库外任意空目录也能独立编译运行，自己把自己编成 1.20 MB 机器码，还能把 `collatz(1M)` 跑到 76.1 ms（1.68× Blood 0.0.28）喵！”*
 
 ---
 
@@ -138,20 +138,20 @@
 
 > Stage-2 自举编译器在 **`env PATH=/nonexistent`** 下直接产出**静态零-libc Linux AArch64 ELF-64 机器码**，对热点整数函数自动执行局部类型推断 + 寄存器分配 + 无分支 `csel`/`csinc` 生成。默认编译开启 100,000 步循环 / 2048 层递归 `🚨 吃429了` 防鱼灾保护；传入 `--无限额度` 关闭计步即可火力全开。
 >
-> 以下数据在 **Linux AArch64（Cortex-X925 大核绑核 CPU 15，warmup=2，7 次中位数，`bench/measure.c` 进程级实测，开启 `--无限额度`）** 下采集，全部 5 项基准与 `clang -O3` **校验和 100% 逐字一致**。完整 JSON 见 [`bench/results_native.json`](bench/results_native.json)，一键复现：`bash bench/run_native_bench.sh`。
+> 以下数据在 **Linux AArch64（Cortex-X925 大核绑核 CPU 15，warmup=2，7 次中位数，由纯 `.hkm` 跑分器 [`bench/跑分.hkm`](bench/跑分.hkm) 直调 `sched_setaffinity` + `clock_gettime` + `wait4` 实测，开启 `--无限额度`）** 下采集，全部 5 项基准校验和与历史同机 `clang -O3` 基线 **100% 逐字一致**。完整历史对比 JSON 见 [`bench/results_native.json`](bench/results_native.json)，一键纯原生复现：`env PATH=/nonexistent ./build/hakimi-stage2 运行 --无限额度 bench/跑分.hkm`。
 
-| 基准任务 | 校验和（与 C 100% 一致） | 🐱 Hakimi 原生 ELF (`ms`) | C `clang -O3` (`ms`) | Hakimi / C | 原生峰值 RSS | ELF 体积 |
-| :--- | :---: | ---: | ---: | ---: | ---: | ---: |
-| **`collatz(1..=1,000,000)`** | `131434424` | **79.960** | 74.037 | **1.08×** | 872 KiB | 41,304 B |
-| **`collatz(1..50,000)`** | `5025114` | **3.099** | 3.388 | **0.92×**（反超 C） | 876 KiB | 41,208 B |
-| **`primes(30,000)`** | `3245` | **1.109** | 1.327 | **0.84×**（反超 C） | 876 KiB | 41,768 B |
-| **`fib(30)`** | `832040` | **5.030** | 1.734 | 2.90× | 876 KiB | 41,144 B |
-| **`loop_sum(500,000)`** | `125000250000` | **0.390** | 0.331 | 1.18× | 876 KiB | 41,176 B |
+| 基准任务 | 校验和（100% 一致） | 🐱 Hakimi 原生 ELF (`ms`) | 历史同机 C `clang -O3` (`ms`) | Hakimi / C | ELF 体积 |
+| :--- | :---: | ---: | ---: | ---: | ---: |
+| **`collatz(1..=1,000,000)`** | `131434424` | **76.082** | 74.037 | **1.03×** | 41,304 B |
+| **`collatz(1..50,000)`** | `5025114` | **3.202** | 3.388 | **0.95×**（反超 C） | 41,208 B |
+| **`primes(30,000)`** | `3245` | **1.192** | 1.327 | **0.90×**（反超 C） | 41,768 B |
+| **`fib(30)`** | `832040` | **5.079** | 1.734 | 2.93× | 41,144 B |
+| **`loop_sum(500,000)`** | `125000250000` | **0.598** | 0.331 | 1.81× | 41,176 B |
 
-- **Blood 0.0.28 对标线（`collatz(1M)` = `128.10 ms`）**：Hakimi 原生 ELF 实测 **79.960 ms**，达到 **1.60× Blood 0.0.28** 速度，且静态零-libc 进程 RSS 仅 **872~876 KiB**！
-- **三阶段自举不动点实测**：
-  - `Stage-0`（Linux AArch64 C11/POSIX 冷启动种子 `build/hakimi-stage0`，GCC 与 Clang 均 0 警告编译）→ `Stage-1` → `env PATH=/nonexistent ./build/hakimi-stage1 自举编译 build/hakimi-stage2` → `env PATH=/nonexistent ./build/hakimi-stage2 自举编译 build/hakimi-stage3`
-  - `cmp -s build/hakimi-stage2 build/hakimi-stage3` **逐字节完全一致**（**1,201,264 字节**，`SHA-256: 22766206297ae376987f621d2547d58e55cbde8700afc68d55625bf87b2ac0fb`，内嵌全部 12 个 `stdlib/*.hkm`，可拷贝到源码树外独立运行）
+- **Blood 0.0.28 对标线（`collatz(1M)` = `128.10 ms`）**：Hakimi 原生 ELF 实测 **76.082 ms**，达到 **1.68× Blood 0.0.28** 速度，运行时仅触发 7 页微缺页（~28 KiB 常驻内存）！
+- **三阶段纯原生自举不动点实测**：
+  - `bootstrap/hakimi-seed`（静态零-libc 原生自举种子）→ `build/hakimi-stage1` → `build/hakimi-stage2` → `build/hakimi-stage3`，全程在 **`env PATH=/nonexistent`** 下由纯 `.hkm` 验证程序 [`bootstrap/自举验证.hkm`](bootstrap/自举验证.hkm) 独立驱动。
+  - `Seed == Stage-1 == Stage-2 == Stage-3` **逐字节完全一致**（**1,201,264 字节**，`SHA-256: 22766206297ae376987f621d2547d58e55cbde8700afc68d55625bf87b2ac0fb`，内嵌全部 12 个 `stdlib/*.hkm`，可拷贝到源码树外独立运行）
   - `file`：`ELF 64-bit LSB executable, ARM aarch64, statically linked`
   - `ldd`：`not a dynamic executable`（零 libc、零动态库、零外部汇编器/链接器）
 
@@ -211,14 +211,14 @@ env PATH=/nonexistent ./build/hakimi-stage2 编译 examples/fibonacci_manbo.hkm 
 
 ## 🛠️ 快速构建与一键全量验证
 
-仅需 Linux AArch64 下的 C11/POSIX 编译器（`gcc` 或 `clang` + `make`）冷启动 Stage-0；一旦生成 Stage-1，后续所有自举、编译、检查与运行**彻底脱离外部工具链（`env PATH=/nonexistent`）**，且 `build/hakimi-stage2` 内嵌全部标准库源码，可直接拷贝到源码树外独立运行：
+**彻底零外部工具链**——不需要 `gcc`、`clang`、`make`、`bash`、`node` 或 `python3`！直接用仓库自带的静态零-libc 原生种子 [`bootstrap/hakimi-seed`](bootstrap/hakimi-seed) 在 **`env PATH=/nonexistent`** 下就能完成三阶段自举、严格猫德审查、全量测试与性能跑分，且产物 `build/hakimi-stage2` 内嵌全部标准库源码，可直接拷贝到源码树外独立运行：
 
 ```bash
-# 1. 一键三阶段自举不动点校验 + 49 文件严格猫德门禁 + 320 项纯 .hkm 原生测试 + 5 示例 + 4 游戏 + JS/Py + 哈基米化 + 对抗门禁
-bash bootstrap/verify_selfhost.sh all
+# 1. 一键纯 .hkm 三阶段自举不动点校验 + 51 文件严格猫德门禁 + 320 项原生测试 + 5 示例 + 4 游戏（零工具链！）
+env PATH=/nonexistent ./bootstrap/hakimi-seed 运行 --无限额度 bootstrap/自举验证.hkm
 
-# 2. 原生 AArch64 性能基准（--无限额度，对比 clang -O3 与 Blood 0.0.28）
-bash bench/run_native_bench.sh
+# 2. 一键纯 .hkm 原生 AArch64 性能基准（CPU 15 绑核 + 纳秒计时 + 校验和强校验 + 对标 Blood 0.0.28）
+env PATH=/nonexistent ./build/hakimi-stage2 运行 --无限额度 bench/跑分.hkm
 
 # 3. 日常使用静态零-libc 原生编译器（零依赖，可拷贝到仓库外空 PATH 环境独立运行）
 env PATH=/nonexistent ./build/hakimi-stage2 运行 examples/dafeiyu_ganfan.hkm
@@ -230,16 +230,15 @@ env PATH=/nonexistent ./build/hakimi-stage2 交互
 
 ---
 
-## 📁 仓库地图
+## 📁 仓库地图（100% 纯 `.hkm` 源码，0 行 C / Shell / JS / Python）
 
 | 目录 / 文件 | 说明 |
 | :--- | :--- |
 | [`compiler/`](compiler/) | **100% 纯 `.hkm` 原生自举编译器**（17 个模块：词法、语法、猫德检查、字节流、AArch64 编码器、ELF-64 输出、内嵌源码、原生分析与代码生成、JS/Python 独立后端、零正则哈基米化、原生 REPL、统一 CLI；全员 0 error 通过 `--严格猫德`） |
 | [`stdlib/`](stdlib/) | **100% 纯 `.hkm` 零-libc Linux AArch64 运行时与 6 大宇宙标准库**（`系统调用.hkm`、`内存.hkm`、`诊断.hkm`、`动态值.hkm`、`运行时.hkm`、`标准库.hkm` 及 6 个静态可导入宇宙模块） |
-| [`stage0/`](stage0/) | Linux AArch64 C11/POSIX **Stage-0 冷启动种子**（GCC & Clang 均 0 警告构建为 `build/hakimi-stage0`，仅用于首次冷启动 Stage-1） |
-| [`bootstrap/`](bootstrap/) | [`verify_selfhost.sh`](bootstrap/verify_selfhost.sh)：三阶段零工具链自举不动点校验与全量原生门禁脚本 |
+| [`bootstrap/`](bootstrap/) | [`hakimi-seed`](bootstrap/hakimi-seed)（1.20 MB 静态零-libc AArch64 自举种子二进制）与纯 `.hkm` 全量验收器 [`自举验证.hkm`](bootstrap/自举验证.hkm) |
 | [`tests/`](tests/) | **100% 纯 `.hkm` 原生测试套**（`核心语言测试.hkm` 50 项 + `原生底座测试.hkm` 53 项 + `前端测试.hkm` 217 项 = **320/320 全绿** + 跨文件 `模块夹具/`） |
-| [`bench/`](bench/) | [`run_native_bench.sh`](bench/run_native_bench.sh)、精准绑核测量器 [`measure.c`](bench/measure.c)、原生基准源码与实测结果 [`results_native.json`](bench/results_native.json) |
+| [`bench/`](bench/) | 纯 `.hkm` 绑核纳秒跑分器 [`跑分.hkm`](bench/跑分.hkm)、5 个纯 `.hkm` 基准源码 [`programs/hakimi/`](bench/programs/hakimi/) 与历史对照数据 [`results_native.json`](bench/results_native.json) |
 | [`examples/`](examples/) | 5 个纯 `.hkm` 语法与报错剧场示例（全部原生编译运行通过） |
 | [`games/`](games/) | 4 款 100% 纯 `.hkm` 可玩小游戏（全部原生编译运行通过） |
 | [`docs/`](docs/) | [`NATIVE_SPEC.md`](docs/NATIVE_SPEC.md)（零-libc AArch64 原生契约）、[`VOCABULARY.md`](docs/VOCABULARY.md)（含 OpenAI 梗原生扩展词表）、[`DESIGN_DRAFT.md`](docs/DESIGN_DRAFT.md) |

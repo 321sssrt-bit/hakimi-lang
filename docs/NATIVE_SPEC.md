@@ -1,7 +1,7 @@
 # Hakimi Lang Native Self-Hosted Specification (`NATIVE_SPEC.md`)
 
-> Unified single-binary, **0-JS / 0-TS / 0-npm / 0-Node / 0-LLVM / 0-libc** Linux AArch64 native compiler specification.
-> Shared contract for `stage0/` (C11 seed), `stdlib/` (pure `.hkm` runtime & 6 universe modules), `compiler/` (pure `.hkm` self-hosted compiler), and `tests/` / `bootstrap/` / `bench/`.
+> Unified single-binary, **100% pure `.hkm` / 0-C / 0-JS / 0-TS / 0-Shell / 0-Node / 0-LLVM / 0-libc** Linux AArch64 native compiler specification.
+> Shared contract for `bootstrap/hakimi-seed` (prebuilt static zero-libc seed), `stdlib/` (pure `.hkm` runtime & 6 universe modules), `compiler/` (pure `.hkm` self-hosted compiler), and `tests/` / `bootstrap/` / `bench/`.
 
 ---
 
@@ -13,7 +13,7 @@
 2. **Native Performance**:
    - Unannotated integer hot loops (`collatz`, `fib`, `primes`, `loop_sum`) automatically infer `草莓` (`i64`) and emit unboxed AArch64 register code achieving **>= 1.0× Blood 0.0.28** (`collatz(1M) <= 128.10 ms`).
 3. **True 3-Stage Zero-Libc Fixpoint**:
-   - `Stage-0` (C11 seed `build/hakimi-stage0`) -> `build/hakimi-stage1` -> under `env PATH=/nonexistent`: `build/hakimi-stage1` -> `build/hakimi-stage2` -> `build/hakimi-stage3`, with byte-identical `cmp -s build/hakimi-stage2 build/hakimi-stage3`.
+   - Under `env PATH=/nonexistent`: `bootstrap/hakimi-seed` -> `build/hakimi-stage1` -> `build/hakimi-stage2` -> `build/hakimi-stage3`, with byte-identical `Seed == Stage-1 == Stage-2 == Stage-3`.
 
 ---
 
@@ -139,7 +139,7 @@ Note: `:` is also used in object literals `{ 键: 值 }`; in parameter lists `(�
 
 ## 4. OpenAI-Meme Low-Level Native Intrinsics
 
-These intrinsics are recognized natively by BOTH `stage0` (C11 seed) and `compiler/` (native AArch64 self-hosted compiler) with identical semantics.
+These intrinsics are recognized natively by `compiler/` (and compiled identically across `bootstrap/hakimi-seed` and every self-hosted stage).
 
 ### 4.1 Direct Linux AArch64 Syscall (`svc #0`)
 - `奥特曼直连(号: 草莓, 参0?: 草莓, 参1?: 草莓, 参2?: 草莓, 参3?: 草莓, 参4?: 草莓, 参5?: 草莓) -> 草莓`
@@ -312,11 +312,11 @@ Exit codes: `0` on success, non-zero (`1` or `拔网线(code)`) on compile/check
 ## 9. Bootstrap Chain & Verification Contract
 
 ```
-[Stage-0] gcc -std=c11 -O2 stage0/*.c  -->  build/hakimi-stage0
-[Stage-1] ./build/hakimi-stage0 编译 compiler/命令行.hkm -o build/hakimi-stage1
+[Seed   ] bootstrap/hakimi-seed  (prebuilt static zero-libc AArch64 ELF-64)
+[Stage-1] env PATH=/nonexistent ./bootstrap/hakimi-seed 自举编译 build/hakimi-stage1
 [Stage-2] env PATH=/nonexistent ./build/hakimi-stage1 自举编译 build/hakimi-stage2
 [Stage-3] env PATH=/nonexistent ./build/hakimi-stage2 自举编译 build/hakimi-stage3
-[Verify ] cmp -s build/hakimi-stage2 build/hakimi-stage3  (byte-identical fixpoint!)
+[Verify ] Seed == Stage-1 == Stage-2 == Stage-3  (byte-identical fixpoint via bootstrap/自举验证.hkm!)
 ```
 
 ---

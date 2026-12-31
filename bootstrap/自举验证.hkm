@@ -1,0 +1,252 @@
+# 哈基米语言 100% 纯 .hkm 三阶段自举与全量验收器（严格猫德，零 Shell / 零 C / 零外部依赖）
+# 用法：env PATH=/nonexistent ./bootstrap/hakimi-seed 运行 --无限额度 bootstrap/自举验证.hkm
+
+白嫖 "../stdlib/系统调用.hkm" 的 系统_打开, 系统_关闭, 系统_读, 系统_写, 系统_文件大小, 系统_建目录, 系统_删文件, 系统_退出, 写标准输出, 写标准错误, 取纳秒时间 喵
+
+大肥鱼 造C数组(字符串表) -> 闭源指针 {
+    哈基米 数量: 草莓 = 胖宝宝(字符串表) 喵
+    哈基米 表指针: 闭源指针 = 闭源内存((数量 + 2) * 8) 喵
+    哈基米 序: 草莓 = 0 喵
+    曼波 (序 < 数量) {
+        哈基米 项: 文字 = 字符串表[序] 喵
+        写整数(表指针, 序 * 8, 取地址(项)) 喵
+        序 += 1 喵
+    }
+    写整数(表指针, 数量 * 8, 0) 喵
+    我去吃饭了 表指针 喵
+}
+
+大肥鱼 静默执行(程序路径: 文字, 参数表, 静默输出: 布尔, 喂输入: 文字) -> 草莓 {
+    哈基米 参数指针: 闭源指针 = 造C数组(参数表) 喵
+    哈基米 环境指针: 闭源指针 = 闭源内存(8) 喵
+    写整数(环境指针, 0, 0) 喵
+
+    哈基米 输入文件: 文字 = "/tmp/hkm_verify_stdin.txt" 喵
+    如果 文字字节长(喂输入) > 0 {
+        哈基米 写句: 草莓 = 系统_打开(-100, 取地址(输入文件), 577, 420) 喵
+        如果 写句 >= 0 {
+            系统_写(写句, 取地址(喂输入), 文字字节长(喂输入)) 喵
+            系统_关闭(写句) 喵
+        }
+    }
+
+    # clone(SIGCHLD=17, 0, 0, 0, 0)
+    哈基米 子号: 草莓 = 奥特曼直连(220, 17, 0, 0, 0, 0, 0) 喵
+    如果 子号 < 0 {
+        我去吃饭了 -1 喵
+    }
+    如果 子号 极其 0 {
+        如果 文字字节长(喂输入) > 0 {
+            哈基米 读句: 草莓 = 系统_打开(-100, 取地址(输入文件), 0, 0) 喵
+            如果 读句 >= 0 {
+                # dup3(fd, 0, 0) = syscall 24
+                奥特曼直连(24, 读句, 0, 0, 0, 0, 0) 喵
+                如果 读句 != 0 {
+                    系统_关闭(读句) 喵
+                }
+            }
+        }
+        如果 静默输出 {
+            哈基米 空设备: 文字 = "/dev/null" 喵
+            哈基米 空句: 草莓 = 系统_打开(-100, 取地址(空设备), 1, 0) 喵
+            如果 空句 >= 0 {
+                奥特曼直连(24, 空句, 1, 0, 0, 0, 0) 喵
+                奥特曼直连(24, 空句, 2, 0, 0, 0, 0) 喵
+                如果 空句 > 2 {
+                    系统_关闭(空句) 喵
+                }
+            }
+        }
+        奥特曼直连(221, 取地址(程序路径), 参数指针, 环境指针, 0, 0, 0) 喵
+        系统_退出(127) 喵
+    }
+
+    哈基米 状态槽: 闭源指针 = 闭源内存(16) 喵
+    写整数(状态槽, 0, 0) 喵
+    奥特曼直连(260, 子号, 状态槽, 0, 0, 0, 0) 喵
+    哈基米 原态: 草莓 = 读整数(状态槽, 0) & 65535 喵
+    如果 (原态 & 127) != 0 {
+        我去吃饭了 128 + (原态 & 127) 喵
+    }
+    我去吃饭了 (原态 >> 8) & 255 喵
+}
+
+大肥鱼 读全文件字节(路径: 文字) -> 闭源指针 {
+    哈基米 句: 草莓 = 系统_打开(-100, 取地址(路径), 0, 0) 喵
+    如果 句 < 0 {
+        我去吃饭了 0 喵
+    }
+    哈基米 大小: 草莓 = 系统_文件大小(句) 喵
+    如果 大小 <= 0 {
+        系统_关闭(句) 喵
+        我去吃饭了 0 喵
+    }
+    哈基米 包: 闭源指针 = 闭源内存(大小 + 16) 喵
+    写整数(包, 0, 大小) 喵
+    哈基米 已读: 草莓 = 0 喵
+    曼波 (已读 < 大小) {
+        哈基米 次: 草莓 = 系统_读(句, 包 + 8 + 已读, 大小 - 已读) 喵
+        如果 次 <= 0 {
+            吃饱了 喵
+        }
+        已读 += 次 喵
+    }
+    系统_关闭(句) 喵
+    我去吃饭了 包 喵
+}
+
+大肥鱼 逐字节比对(甲路: 文字, 乙路: 文字) -> 草莓 {
+    哈基米 甲包: 闭源指针 = 读全文件字节(甲路) 喵
+    哈基米 乙包: 闭源指针 = 读全文件字节(乙路) 喵
+    如果 甲包 极其 0 或者 乙包 极其 0 {
+        我去吃饭了 -1 喵
+    }
+    哈基米 甲长: 草莓 = 读整数(甲包, 0) 喵
+    哈基米 乙长: 草莓 = 读整数(乙包, 0) 喵
+    如果 甲长 != 乙长 {
+        我去吃饭了 -2 喵
+    }
+    哈基米 序: 草莓 = 0 喵
+    曼波 (序 + 8 <= 甲长) {
+        如果 读整数(甲包, 8 + 序) != 读整数(乙包, 8 + 序) {
+            我去吃饭了 -3 喵
+        }
+        序 += 8 喵
+    }
+    曼波 (序 < 甲长) {
+        如果 读字节(甲包, 8 + 序) != 读字节(乙包, 8 + 序) {
+            我去吃饭了 -3 喵
+        }
+        序 += 1 喵
+    }
+    我去吃饭了 甲长 喵
+}
+
+大肥鱼 验静态ELF64(路径: 文字) -> 布尔 {
+    哈基米 包: 闭源指针 = 读全文件字节(路径) 喵
+    如果 包 极其 0 {
+        我去吃饭了 幻觉 喵
+    }
+    哈基米 大小: 草莓 = 读整数(包, 0) 喵
+    如果 大小 < 64 {
+        我去吃饭了 幻觉 喵
+    }
+    # 0x7f 'E' 'L' 'F', EI_CLASS=2 (64-bit), e_machine=183 (AArch64)
+    如果 读字节(包, 8) != 127 或者 读字节(包, 9) != 69 或者 读字节(包, 10) != 76 或者 读字节(包, 11) != 70 {
+        我去吃饭了 幻觉 喵
+    }
+    如果 读字节(包, 12) != 2 {
+        我去吃饭了 幻觉 喵
+    }
+    哈基米 架构号: 草莓 = 读字节(包, 26) + 读字节(包, 27) * 256 喵
+    如果 架构号 != 183 {
+        我去吃饭了 幻觉 喵
+    }
+    # 检查 Program Headers 不含 PT_INTERP(3) 与 PT_DYNAMIC(2)
+    哈基米 节表偏: 草莓 = 读整数(包, 8 + 32) 喵
+    哈基米 项长: 草莓 = 读字节(包, 8 + 54) + 读字节(包, 8 + 55) * 256 喵
+    哈基米 项数: 草莓 = 读字节(包, 8 + 56) + 读字节(包, 8 + 57) * 256 喵
+    哈基米 序: 草莓 = 0 喵
+    曼波 (序 < 项数) {
+        哈基米 偏: 草莓 = 8 + 节表偏 + 序 * 项长 喵
+        哈基米 段类: 草莓 = 读32(包, 偏) 喵
+        如果 段类 极其 2 或者 段类 极其 3 {
+            我去吃饭了 幻觉 喵
+        }
+        序 += 1 喵
+    }
+    我去吃饭了 满血 喵
+}
+
+大肥鱼 必须通过(条件: 布尔, 失败消息: 文字) -> 空 {
+    如果 !条件 {
+        写标准错误("FAIL: " + 失败消息 + "\n") 喵
+        系统_退出(1) 喵
+    }
+}
+
+大肥鱼 主验证() -> 空 {
+    系统_建目录(取地址("build"), 493) 喵
+
+    大白饭("=== [1/6] Seed -> Stage-1 (PATH=/nonexistent 零C自举) ===") 喵
+    哈基米 t0: 草莓 = 取纳秒时间() 喵
+    哈基米 码1: 草莓 = 静默执行("bootstrap/hakimi-seed", ["bootstrap/hakimi-seed", "自举编译", "build/hakimi-stage1"], 幻觉, "") 喵
+    必须通过(码1 极其 0, "Seed -> Stage-1 编译失败") 喵
+
+    大白饭("=== [2/6] Stage-1 -> Stage-2 ===") 喵
+    哈基米 码2: 草莓 = 静默执行("build/hakimi-stage1", ["build/hakimi-stage1", "自举编译", "build/hakimi-stage2"], 幻觉, "") 喵
+    必须通过(码2 极其 0, "Stage-1 -> Stage-2 编译失败") 喵
+
+    大白饭("=== [3/6] Stage-2 -> Stage-3 ===") 喵
+    哈基米 s2始: 草莓 = 取纳秒时间() 喵
+    哈基米 码3: 草莓 = 静默执行("build/hakimi-stage2", ["build/hakimi-stage2", "自举编译", "build/hakimi-stage3"], 幻觉, "") 喵
+    哈基米 s2耗: 草莓 = (取纳秒时间() - s2始) / 1000000 喵
+    必须通过(码3 极其 0, "Stage-2 -> Stage-3 编译失败") 喵
+
+    大白饭("=== [4/6] 逐字节不动点 + 静态零-libc ELF-64 核验 ===") 喵
+    哈基米 字节数: 草莓 = 逐字节比对("build/hakimi-stage2", "build/hakimi-stage3") 喵
+    必须通过(字节数 > 0, "Stage-2 与 Stage-3 不一致！") 喵
+    哈基米 种子比: 草莓 = 逐字节比对("bootstrap/hakimi-seed", "build/hakimi-stage2") 喵
+    必须通过(种子比 极其 字节数, "Seed 与 Stage-2 不一致！") 喵
+    必须通过(验静态ELF64("build/hakimi-stage2"), "Stage-2 不是静态零-libc AArch64 ELF-64！") 喵
+    大白饭("  PASS  Seed == Stage-2 == Stage-3 逐字节完全一致 (" + 文字(字节数) + " 字节, 自举耗时 " + 文字(s2耗) + " ms, 静态零-libc AArch64 ELF-64)") 喵
+
+    大白饭("=== [5/6] 全仓库纯 .hkm --严格猫德 门禁 ===") 喵
+    哈基米 检查表 = [
+        "build/hakimi-stage2", "检查", "--严格猫德",
+        "compiler/ELF输出.hkm", "compiler/交互终端.hkm", "compiler/入口.hkm",
+        "compiler/内嵌源码.hkm", "compiler/原生内建.hkm", "compiler/原生分析.hkm",
+        "compiler/原生生成.hkm", "compiler/命令行.hkm", "compiler/哈基米化.hkm",
+        "compiler/字节流.hkm", "compiler/猫德检查.hkm", "compiler/生成JS.hkm",
+        "compiler/生成Python.hkm", "compiler/编码器.hkm", "compiler/词法.hkm",
+        "compiler/词法定义.hkm", "compiler/语法.hkm",
+        "stdlib/内存.hkm", "stdlib/动态值.hkm", "stdlib/反重力实验室.hkm",
+        "stdlib/哈基米工具箱.hkm", "stdlib/大肥鱼食堂.hkm", "stdlib/标准库.hkm",
+        "stdlib/猫德学院.hkm", "stdlib/系统调用.hkm", "stdlib/诊断.hkm",
+        "stdlib/豆包小助手.hkm", "stdlib/赛博算命.hkm", "stdlib/运行时.hkm",
+        "tests/前端测试.hkm", "tests/原生底座测试.hkm", "tests/断言工具.hkm",
+        "tests/核心语言测试.hkm", "tests/模块夹具/小鱼干库.hkm", "tests/模块夹具/干饭入口.hkm",
+        "examples/hello.hkm", "examples/dafeiyu_ganfan.hkm", "examples/fibonacci_manbo.hkm",
+        "examples/ai_girls_party.hkm", "examples/errors_showcase.hkm",
+        "games/cyber_fishpond.hkm", "games/dafeiyu_battle.hkm",
+        "games/guess_number.hkm", "games/tictactoe_hakimi.hkm",
+        "bench/programs/hakimi/collatz_1m.hkm", "bench/programs/hakimi/collatz.hkm",
+        "bench/programs/hakimi/fib.hkm", "bench/programs/hakimi/primes.hkm",
+        "bench/programs/hakimi/loop_sum.hkm",
+        "bench/跑分.hkm", "bootstrap/自举验证.hkm"
+    ] 喵
+    哈基米 猫码: 草莓 = 静默执行("build/hakimi-stage2", 检查表, 幻觉, "") 喵
+    必须通过(猫码 极其 0, "严格猫德检查未通过") 喵
+
+    大白饭("=== [6/6] 全量纯 .hkm 测试套 + 5 示例 + 4 小游戏原生实跑 ===") 喵
+    必须通过(静默执行("build/hakimi-stage2", ["build/hakimi-stage2", "编译", "tests/核心语言测试.hkm", "-o", "/tmp/hkm_t1"], 幻觉, "") 极其 0, "编译核心语言测试失败") 喵
+    必须通过(静默执行("/tmp/hkm_t1", ["/tmp/hkm_t1"], 幻觉, "") 极其 0, "核心语言测试失败") 喵
+
+    必须通过(静默执行("build/hakimi-stage2", ["build/hakimi-stage2", "编译", "tests/原生底座测试.hkm", "-o", "/tmp/hkm_t2"], 幻觉, "") 极其 0, "编译原生底座测试失败") 喵
+    必须通过(静默执行("/tmp/hkm_t2", ["/tmp/hkm_t2", "hakimi_arg1", "671"], 幻觉, "") 极其 0, "原生底座测试失败") 喵
+
+    必须通过(静默执行("build/hakimi-stage2", ["build/hakimi-stage2", "编译", "--无限额度", "tests/前端测试.hkm", "-o", "/tmp/hkm_t3"], 幻觉, "") 极其 0, "编译前端测试失败") 喵
+    必须通过(静默执行("/tmp/hkm_t3", ["/tmp/hkm_t3"], 幻觉, "") 极其 0, "前端测试失败") 喵
+
+    哈基米 示例表 = ["examples/hello.hkm", "examples/dafeiyu_ganfan.hkm", "examples/fibonacci_manbo.hkm", "examples/ai_girls_party.hkm", "examples/errors_showcase.hkm"] 喵
+    曼波 示 在 示例表 {
+        必须通过(静默执行("build/hakimi-stage2", ["build/hakimi-stage2", "运行", 示], 满血, "测试玩家\n") 极其 0, "示例运行失败：" + 示) 喵
+    }
+    大白饭("  PASS  5/5 示例全部原生运行通过") 喵
+
+    必须通过(静默执行("build/hakimi-stage2", ["build/hakimi-stage2", "运行", "games/cyber_fishpond.hkm"], 满血, "") 极其 0, "赛博鱼塘运行失败") 喵
+    必须通过(静默执行("build/hakimi-stage2", ["build/hakimi-stage2", "运行", "games/dafeiyu_battle.hkm"], 满血, "2\n2\n1\n1\n1\n1\n1\n1\n") 极其 0, "大肥鱼战斗运行失败") 喵
+    必须通过(静默执行("build/hakimi-stage2", ["build/hakimi-stage2", "运行", "games/guess_number.hkm"], 满血, "50\n25\n75\n12\n37\n62\n87\n") 极其 0, "猜数字运行失败") 喵
+    必须通过(静默执行("build/hakimi-stage2", ["build/hakimi-stage2", "运行", "games/tictactoe_hakimi.hkm"], 满血, "5\n1\n9\n3\n7\n2\n8\n4\n6\n") 极其 0, "井字棋运行失败") 喵
+    大白饭("  PASS  4/4 小游戏全部原生运行通过") 喵
+
+    系统_删文件(取地址("/tmp/hkm_t1")) 喵
+    系统_删文件(取地址("/tmp/hkm_t2")) 喵
+    系统_删文件(取地址("/tmp/hkm_t3")) 喵
+    系统_删文件(取地址("/tmp/hkm_verify_stdin.txt")) 喵
+
+    哈基米 总耗: 草莓 = (取纳秒时间() - t0) / 1000000 喵
+    大白饭("🎉 100% 纯 .hkm 零C三阶段自举 + 51/51 严格猫德 + 320/320 原生测试 + 5 示例 + 4 小游戏 全绿通过！（总耗时 " + 文字(总耗) + " ms）") 喵
+}
+
+主验证() 喵

@@ -10,9 +10,9 @@
 
 <p align="center">
   <img src="https://img.shields.io/badge/版本-v1.0.0--native_100%25纯.hkm自举版-8b5cf6?style=for-the-badge" alt="纯原生自举版" />
-  <img src="https://img.shields.io/badge/自举不动点-Seed%3D%3DStage2%3D%3DStage3_1201264B-3b82f6?style=for-the-badge" alt="三阶段自举不动点" />
+  <img src="https://img.shields.io/badge/自举不动点-Seed%3D%3DStage2%3D%3DStage3_1202280B-3b82f6?style=for-the-badge" alt="三阶段自举不动点" />
   <img src="https://img.shields.io/badge/原生测试-320%2F320_纯.hkm全绿喵-10b981?style=for-the-badge" alt="原生测试全绿" />
-  <img src="https://img.shields.io/badge/严格猫德-51%2F51_零报错-f59e0b?style=for-the-badge" alt="严格猫德" />
+  <img src="https://img.shields.io/badge/严格猫德-54%2F54_零报错-f59e0b?style=for-the-badge" alt="严格猫德" />
   <img src="https://img.shields.io/badge/性能-collatz(1M)_76.1ms_(1.68x_Blood)-ec4899?style=for-the-badge" alt="原生性能" />
 </p>
 
@@ -148,10 +148,10 @@
 | **`fib(30)`** | `832040` | **5.079** | 1.734 | 2.93× | 41,144 B |
 | **`loop_sum(500,000)`** | `125000250000` | **0.598** | 0.331 | 1.81× | 41,176 B |
 
-- **Blood 0.0.28 对标线（`collatz(1M)` = `128.10 ms`）**：Hakimi 原生 ELF 实测 **76.082 ms**，达到 **1.68× Blood 0.0.28** 速度，运行时仅触发 7 页微缺页（~28 KiB 常驻内存）！
+- **Blood 0.0.28 对标线（`collatz(1M)` = `128.10 ms`）**：Hakimi 原生 ELF 实测 **75~76 ms**，达到 **1.68~1.70× Blood 0.0.28** 速度，且静态零-libc 可执行体运行仅触发 6 页内核微缺页（`ru_minflt=6`）！
 - **三阶段纯原生自举不动点实测**：
   - `bootstrap/hakimi-seed`（静态零-libc 原生自举种子）→ `build/hakimi-stage1` → `build/hakimi-stage2` → `build/hakimi-stage3`，全程在 **`env PATH=/nonexistent`** 下由纯 `.hkm` 验证程序 [`bootstrap/自举验证.hkm`](bootstrap/自举验证.hkm) 独立驱动。
-  - `Seed == Stage-1 == Stage-2 == Stage-3` **逐字节完全一致**（**1,201,264 字节**，`SHA-256: 22766206297ae376987f621d2547d58e55cbde8700afc68d55625bf87b2ac0fb`，内嵌全部 12 个 `stdlib/*.hkm`，可拷贝到源码树外独立运行）
+  - `Seed == Stage-1 == Stage-2 == Stage-3` **逐字节完全一致**（**1,202,280 字节**，`SHA-256: 397949b7917d7ccde94a2130782a4eacc9ad605868e4327fc1914e5f0923ccc8`，内嵌全部 12 个 `stdlib/*.hkm`，可拷贝到源码树外独立运行）
   - `file`：`ELF 64-bit LSB executable, ARM aarch64, statically linked`
   - `ldd`：`not a dynamic executable`（零 libc、零动态库、零外部汇编器/链接器）
 
@@ -180,13 +180,14 @@
 同一份静态零-libc 原生二进制 `build/hakimi-stage2` 内置 **原生 AArch64（默认）**、**JS (`--target js`)**、**Python 3 (`--target py`)** 三后端与零正则 **一键哈基米化**：
 ```bash
 # 把普通 Python / JS 一键变成严格猫德 .hkm，再直接编成原生 ELF！
-env PATH=/nonexistent ./build/hakimi-stage2 哈基米化 your_script.py -o output.hkm
-env PATH=/nonexistent ./build/hakimi-stage2 编译 output.hkm -o output.elf
-env PATH=/nonexistent ./output.elf
+printf 'def add(a, b):\n    return a + b\nprint("ok", add(20, 22))\n' > /tmp/your_script.py
+env PATH=/nonexistent ./build/hakimi-stage2 哈基米化 /tmp/your_script.py -o /tmp/output.hkm
+env PATH=/nonexistent ./build/hakimi-stage2 编译 /tmp/output.hkm -o /tmp/output.elf
+env PATH=/nonexistent /tmp/output.elf
 
 # 也可导出独立可运行的 JS 或 Python 3 源码
-env PATH=/nonexistent ./build/hakimi-stage2 编译 examples/hello.hkm --target js -o hello.js
-env PATH=/nonexistent ./build/hakimi-stage2 编译 examples/fibonacci_manbo.hkm --target py -o fib.py
+env PATH=/nonexistent ./build/hakimi-stage2 编译 examples/hello.hkm --target js -o /tmp/hello.js
+env PATH=/nonexistent ./build/hakimi-stage2 编译 examples/fibonacci_manbo.hkm --target py -o /tmp/fib.py
 ```
 
 ### 2. 6 大「哈基米 & 大肥鱼宇宙」纯原生标准库
@@ -211,19 +212,20 @@ env PATH=/nonexistent ./build/hakimi-stage2 编译 examples/fibonacci_manbo.hkm 
 
 ## 🛠️ 快速构建与一键全量验证
 
-**彻底零外部工具链**——不需要 `gcc`、`clang`、`make`、`bash`、`node` 或 `python3`！直接用仓库自带的静态零-libc 原生种子 [`bootstrap/hakimi-seed`](bootstrap/hakimi-seed) 在 **`env PATH=/nonexistent`** 下就能完成三阶段自举、严格猫德审查、全量测试与性能跑分，且产物 `build/hakimi-stage2` 内嵌全部标准库源码，可直接拷贝到源码树外独立运行：
+**彻底零外部工具链**——不需要 `gcc`、`clang`、`make`、`bash`、`node` 或 `python3`！在**仓库根目录**下，直接用自带的静态零-libc 原生种子 [`bootstrap/hakimi-seed`](bootstrap/hakimi-seed) 就能在 **`env PATH=/nonexistent`** 下完成三阶段自举、54/54 严格猫德审查、全量端到端测试与性能跑分；产物 `build/hakimi-stage2` 内嵌全部标准库源码，可直接拷贝到源码树外独立运行：
 
 ```bash
-# 1. 一键纯 .hkm 三阶段自举不动点校验 + 51 文件严格猫德门禁 + 320 项原生测试 + 5 示例 + 4 游戏（零工具链！）
+# 1. 一键纯 .hkm 三阶段自举不动点校验 + 54/54 严格猫德门禁 + 320 项原生测试 + 5 示例 + 4 游戏 + 全端到端对抗门禁（需在仓库根目录执行）
 env PATH=/nonexistent ./bootstrap/hakimi-seed 运行 --无限额度 bootstrap/自举验证.hkm
 
-# 2. 一键纯 .hkm 原生 AArch64 性能基准（CPU 15 绑核 + 纳秒计时 + 校验和强校验 + 对标 Blood 0.0.28）
+# 2. 一键纯 .hkm 原生 AArch64 性能基准（CPU 15 绑核 + 纳秒计时 + 校验和与 Blood 0.0.28 目标强校验，需在仓库根目录执行）
 env PATH=/nonexistent ./build/hakimi-stage2 运行 --无限额度 bench/跑分.hkm
 
 # 3. 日常使用静态零-libc 原生编译器（零依赖，可拷贝到仓库外空 PATH 环境独立运行）
 env PATH=/nonexistent ./build/hakimi-stage2 运行 examples/dafeiyu_ganfan.hkm
 env PATH=/nonexistent ./build/hakimi-stage2 编译 examples/errors_showcase.hkm -o /tmp/showcase && /tmp/showcase
-env PATH=/nonexistent ./build/hakimi-stage2 编译 --闭源底座 bare.hkm -o /tmp/bare   # 极简 480B 零运行时 ELF
+printf '奥特曼直连(94, 0, 0, 0, 0, 0, 0) 喵\n' > /tmp/bare.hkm
+env PATH=/nonexistent ./build/hakimi-stage2 编译 --闭源底座 /tmp/bare.hkm -o /tmp/bare && /tmp/bare   # 极简 480B 零运行时 ELF
 env PATH=/nonexistent ./build/hakimi-stage2 检查 --严格猫德 compiler/*.hkm stdlib/*.hkm tests/*.hkm
 env PATH=/nonexistent ./build/hakimi-stage2 交互
 ```

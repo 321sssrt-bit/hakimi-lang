@@ -311,7 +311,10 @@ Exit codes: `0` on success, non-zero (`1` or `拔网线(code)`) on compile/check
 
 ## 9. Bootstrap Chain & Verification Contract
 
+Run from the repository root (create `build/` first if invoking `自举编译` manually, or let `bootstrap/自举验证.hkm` create it automatically):
+
 ```
+[Prep   ] mkdir -p build
 [Seed   ] bootstrap/hakimi-seed  (prebuilt static zero-libc AArch64 ELF-64)
 [Stage-1] env PATH=/nonexistent ./bootstrap/hakimi-seed 自举编译 build/hakimi-stage1
 [Stage-2] env PATH=/nonexistent ./build/hakimi-stage1 自举编译 build/hakimi-stage2
@@ -323,7 +326,7 @@ Exit codes: `0` on success, non-zero (`1` or `拔网线(code)`) on compile/check
 
 ## 10. Concrete Binary ABI, Tagged Value Layout & Runtime Hook Contract
 
-*(Pinned contract shared 1:1 by Stage-0 C11 seed, `stdlib/*.hkm`, and `compiler/*.hkm` native AArch64 backend.)*
+*(Pinned contract shared 1:1 by `bootstrap/hakimi-seed`, `stdlib/*.hkm`, and `compiler/*.hkm` native AArch64 backend.)*
 
 ### 10.1 Tagged Value (`任意` / `HkmVal`) 64-Bit Representation
 Unboxed locals/params/returns (`草莓`, `字节`, `布尔`, `闭源指针`, and inferred-int functions) stay **unboxed** in 64-bit registers (`x0..x7`).
@@ -372,12 +375,12 @@ Dynamic `任意` values use a uniform 64-bit tagged word:
   - `[+8]`: `i64 val` (full 64-bit signed integer, e.g. `INT64_MAX` / `INT64_MIN`)
 
 ### 10.2 Bitwise Operators & Division Semantics
-- **Bitwise operators** (first-class operators in Stage-0 & native compiler): `&`, `|`, `^`, `~`, `<<`, `>>` (arithmetic), `>>>` (logical, also `无符号右移(x, n)`).
+- **Bitwise operators** (first-class operators in the native AArch64 compiler): `&`, `|`, `^`, `~`, `<<`, `>>` (arithmetic), `>>>` (logical, also `无符号右移(x, n)`).
 - **Division `/` and `%`**:
   - Unboxed `草莓`: signed 64-bit integer `/` and `%` (runtime 0-check unless statically non-zero constant, throwing `🔥 炼丹炸炉 RT001`/`RT002`).
   - Dynamic `任意`: `运行时_除(a, b)` checks `b == 0` -> throws `RT001`; if both ints and `a % b == 0` -> returns int `任意`, else returns `浮点` `任意` (exact JS-compatible semantics for `降智((lo + hi) / 2)` and `hp * 0.7`).
 
-### 10.3 Named Dynamic Runtime Hooks (Shared by Stage-0, `stdlib/动态值.hkm`, & Native Backend)
+### 10.3 Named Dynamic Runtime Hooks (Shared by `stdlib/动态值.hkm` & Native Backend)
 All hooks follow AAPCS64 (`x0..x7`, return `x0`):
 - `运行时_装箱整数(n: 草莓) -> 任意` / `运行时_拆箱整数(v: 任意) -> 草莓`
 - `运行时_装箱布尔(b: 布尔) -> 任意` / `运行时_真值(v: 任意) -> 布尔`
@@ -405,14 +408,13 @@ All hooks follow AAPCS64 (`x0..x7`, return `x0`):
 - `运行时_彻底怒了(消息: 任意) -> 空`
 
 ### 10.4 Exception Unwinding ABI (`嗯用户` / `北美大豆包` / `已深度思考` / `哈气`)
-- **Stage-0 C11**: `<setjmp.h>` frame stack (`jmp_buf` + global `g_last_exc`), unwinding cleanly across function calls.
 - **Native AArch64**: Linked 128-byte exception frame stack headed by global pointer `_hkm_exc_head`:
   - Frame layout: `[+0] prev_frame`, `[+8..+80] x19..x28`, `[+88] x29(fp)`, `[+96] x30(lr)`, `[+104] sp`, `[+112] handler_pc`.
   - `运行时_抛异常(val)` writes `val` to `_hkm_last_exc`, pops `_hkm_exc_head`, restores `x19..x29` and `sp`, and jumps via `br handler_pc`. If `_hkm_exc_head == 0`, writes formatted error message to stderr (`fd=2`) and invokes `exit_group(1)`.
 
 ### 10.5 Globals, Classes & Closures Guidance for Self-Hosting
-- Top-level `哈基米` declarations are true mutable module-level globals (C globals in Stage-0; RW `.bss`/`.data` slots in native AArch64 ELF).
-- `哦鲸鲸` classes with `初始化` + methods + `本鲸` + `继承`/`超类` are supported in both Stage-0 and native backend.
+- Top-level `哈基米` declarations are true mutable module-level globals (RW `.bss`/`.data` slots in native AArch64 ELF).
+- `哦鲸鲸` classes with `初始化` + methods + `本鲸` + `继承`/`超类` are supported in the native AArch64 backend.
 - **Self-hosting rule**: `compiler/*.hkm` and `stdlib/*.hkm` should avoid capturing outer local variables in nested `大肥鱼` closures — use top-level `大肥鱼` functions, `哦鲸鲸` state objects, or module-level `哈基米` globals instead. Non-capturing lambdas `(x) => expr` are supported.
 
 ### 10.6 Compiler File-IO & Buffer API (`stdlib/系统调用.hkm` & `stdlib/内存.hkm`)

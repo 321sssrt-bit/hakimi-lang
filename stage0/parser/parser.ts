@@ -1225,7 +1225,7 @@ class Parser {
     return left;
   }
 
-  // 6. Comparison: <, <=, >, >=
+  // 6. Comparison: <, <=, >, >=, 套壳 (instanceof)
   private parseComparison(): Expression {
     let left = this.parseAdditive();
 
@@ -1235,6 +1235,7 @@ class Parser {
         TokenType.LTE,
         TokenType.GT,
         TokenType.GTE,
+        TokenType.KW_INSTANCEOF,
       );
       if (!opTok) break;
       const operator: BinaryOperator =
@@ -1244,7 +1245,9 @@ class Parser {
             ? '<='
             : opTok.type === TokenType.GT
               ? '>'
-              : '>=';
+              : opTok.type === TokenType.GTE
+                ? '>='
+                : 'instanceof';
       this.skipNewlines();
       const right = this.parseAdditive();
       left = {
@@ -1328,9 +1331,14 @@ class Parser {
       };
     }
 
-    if (tok.type === TokenType.MINUS || tok.type === TokenType.BANG) {
+    if (tok.type === TokenType.MINUS || tok.type === TokenType.BANG || tok.type === TokenType.KW_TYPEOF) {
       this.advance();
-      const operator: UnaryOperator = tok.type === TokenType.MINUS ? '-' : '!';
+      const operator: UnaryOperator =
+        tok.type === TokenType.MINUS
+          ? '-'
+          : tok.type === TokenType.BANG
+            ? '!'
+            : 'typeof';
       const operand = this.parseUnary();
       return {
         kind: 'UnaryExpr',
@@ -1466,6 +1474,10 @@ class Parser {
       case TokenType.KW_THIS:
         this.advance();
         return { kind: 'ThisExpr', span: tok.span };
+
+      case TokenType.KW_SUPER:
+        this.advance();
+        return { kind: 'SuperExpr', span: tok.span };
 
       case TokenType.NUMBER: {
         this.advance();

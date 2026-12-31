@@ -90,6 +90,7 @@ const BUILTIN_GLOBALS: readonly string[] = [
   'Date',
   'Promise',
   'Error',
+  'ReferenceError',
   'TypeError',
   'RangeError',
   'SyntaxError',
@@ -98,7 +99,14 @@ const BUILTIN_GLOBALS: readonly string[] = [
   'Boolean',
   'Map',
   'Set',
+  'WeakMap',
+  'WeakSet',
+  'BigInt',
+  'Symbol',
   'RegExp',
+  'URL',
+  'arguments',
+  'globalThis',
   'parseInt',
   'parseFloat',
   'isNaN',
@@ -490,6 +498,7 @@ export function analyze(program: Program, options?: AnalyzeOptions): HakimiDiagn
       case 'BooleanLiteral':
       case 'NullLiteral':
       case 'ThisExpr':
+      case 'SuperExpr':
         break;
 
       case 'Identifier': {

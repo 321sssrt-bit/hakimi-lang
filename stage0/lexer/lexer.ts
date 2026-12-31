@@ -250,6 +250,26 @@ export function tokenize(source: string): TokenizeResult {
           case '0':
             value += '\0';
             break;
+          case 'u': {
+            const hex = source.slice(offset, offset + 4);
+            if (/^[0-9a-fA-F]{4}$/.test(hex)) {
+              for (let k = 0; k < 4; k++) advanceChar();
+              value += String.fromCharCode(parseInt(hex, 16));
+            } else {
+              value += '\\u';
+            }
+            break;
+          }
+          case 'x': {
+            const hex = source.slice(offset, offset + 2);
+            if (/^[0-9a-fA-F]{2}$/.test(hex)) {
+              for (let k = 0; k < 2; k++) advanceChar();
+              value += String.fromCharCode(parseInt(hex, 16));
+            } else {
+              value += '\\x';
+            }
+            break;
+          }
           default:
             if (esc === closeQuote) {
               value += closeQuote;

@@ -9,10 +9,10 @@
 </p>
 
 <p align="center">
-  <img src="https://img.shields.io/badge/版本-v0.1.0_满血版-8b5cf6?style=for-the-badge" alt="满血版" />
-  <img src="https://img.shields.io/badge/编译吞吐-770k_LOC%2Fs-3b82f6?style=for-the-badge" alt="编译速度" />
-  <img src="https://img.shields.io/badge/JS_后端-比_Python_快_19x-f59e0b?style=for-the-badge" alt="比Python快19倍" />
-  <img src="https://img.shields.io/badge/猫德测试-35%2F35_全绿喵-10b981?style=for-the-badge" alt="测试全绿" />
+  <img src="https://img.shields.io/badge/版本-v0.2.0_全哈基米自举版-8b5cf6?style=for-the-badge" alt="全哈基米自举版" />
+  <img src="https://img.shields.io/badge/自举校验-Stage2%3D%3DStage3_逐字节一致-3b82f6?style=for-the-badge" alt="三阶段自举不动点" />
+  <img src="https://img.shields.io/badge/猫德测试-38%2F38_纯.hkm全绿喵-10b981?style=for-the-badge" alt="测试全绿" />
+  <img src="https://img.shields.io/badge/严格猫德-18%2F18_零报错-f59e0b?style=for-the-badge" alt="严格猫德" />
   <img src="https://img.shields.io/badge/后端-JS_%2B_Python_3-ec4899?style=for-the-badge" alt="双后端" />
 </p>
 
@@ -214,16 +214,16 @@ python3 -m http.server 8765 --directory playground
 ## 🛠️ 快速安装与常用命令
 
 ```bash
-# 1. 构建编译器与网页 Playground
+# 1. 三阶段自举编译（Stage-0 -> Stage-1 -> Stage-2 == Stage-3）并打包网页工坊
 npm install && npm run build
 
-# 2. 运行脚本 / 交互式 REPL / 编译成 Python 3
-node dist/cli/cli.js run examples/dafeiyu_ganfan.hkm
-node dist/cli/cli.js build examples/fibonacci_manbo.hkm --target py | python3
-node dist/cli/cli.js check games/dafeiyu_battle.hkm --严格猫德
-node dist/cli/cli.js repl
+# 2. 运行脚本 / 交互式 REPL / 编译成 Python 3（全部由 Stage-2 纯 .hkm 自举编译器执行）
+node dist/compiler/命令行.mjs 运行 examples/dafeiyu_ganfan.hkm
+node dist/compiler/命令行.mjs 编译 examples/fibonacci_manbo.hkm --target py | python3
+node dist/compiler/命令行.mjs 检查 games/dafeiyu_battle.hkm --严格猫德
+node dist/compiler/命令行.mjs 交互
 
-# 3. 跑全量 35 项测试 & 7 语言真机性能基准
+# 3. 跑三阶段自举不动点校验 + 严格猫德门禁 + 全量 38 项纯 .hkm 测试 & 性能基准
 npm test
 node bench/run_bench.mjs
 ```
@@ -234,13 +234,18 @@ node bench/run_bench.mjs
 
 | 目录 / 文件 | 说明 |
 | :--- | :--- |
+| [`compiler/`](compiler/) | **100% 纯 `.hkm` 自举编译器**（词法、语法、猫德检查、JS/Python 双后端、一键哈基米化、入口、CLI、REPL、工坊入口，全员通过 `--严格猫德`） |
+| [`stdlib/`](stdlib/) | **100% 纯 `.hkm` 运行时与 6 大标准库**（`诊断.hkm`、`标准库.hkm`、`运行时.hkm`，闭源底座模式零循环依赖） |
+| [`host/`](host/) | 极薄底层 JS 宿主桥接壳（OpenAI 梗：**奥特曼宿主**，仅封装 Node/浏览器文件、终端与子进程原语） |
+| [`bootstrap/`](bootstrap/) | 三阶段自举验证脚本 [`verify_selfhost.sh`](bootstrap/verify_selfhost.sh)（`Stage-0 → Stage-1 → Stage-2 == Stage-3` 逐字节一致）与工坊打包脚本 |
+| [`stage0/`](stage0/) | 原版 TypeScript **Stage-0 冷启动种子**（仅用于首次冷启动，不入仓预编译产物） |
+| [`tests/`](tests/) | **100% 纯 `.hkm` 全量测试套**（38 项测试：原 35 项全覆盖 + 跨文件模块 + OpenAI 梗扩展） |
 | [`assets/`](assets/) | 哈基米立绘、Codex 绘制的主视觉横幅 / 性能赛跑 / 游戏游乐场高清 16:9 配图 |
-| [`src/`](src/) | 完整编译器源码（词法、语法、猫德检查器、JS/Python 双后端、反向哈基米化、运行时与标准库、CLI/REPL） |
 | [`games/`](games/) | 4 款 100% 纯 `.hkm` 可玩小游戏 Demo |
 | [`bench/`](bench/) | 7 语言真实基准测试套件与完整报告 [`BENCHMARK.md`](bench/BENCHMARK.md) |
-| [`playground/`](playground/) | 零依赖浏览器在线工坊（内置 7 个示例含小游戏 + 一键哈基米化） |
+| [`playground/`](playground/) | 零依赖浏览器在线工坊（由 Stage-2 自举产物打包，全中文 API + 一键哈基米化） |
 | [`editors/vscode-hakimi/`](editors/vscode-hakimi/) | VS Code `.hkm` 语法高亮插件 |
-| [`docs/`](docs/) | [`VOCABULARY.md`](docs/VOCABULARY.md)（词库大全）、[`DESIGN_DRAFT.md`](docs/DESIGN_DRAFT.md)（零基础设计）、[`RESEARCH_NOTES.md`](docs/RESEARCH_NOTES.md)（AI 娘化调研） |
+| [`docs/`](docs/) | [`VOCABULARY.md`](docs/VOCABULARY.md)（含新增 OpenAI 梗自举扩展词表）、[`DESIGN_DRAFT.md`](docs/DESIGN_DRAFT.md)、[`RESEARCH_NOTES.md`](docs/RESEARCH_NOTES.md) |
 | [`examples/`](examples/) | 5 个基础语法与报错剧场 `.hkm` 示例 |
 
 ---

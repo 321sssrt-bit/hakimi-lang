@@ -11,7 +11,7 @@ import path from 'node:path';
 import { performance } from 'node:perf_hooks';
 import { fileURLToPath } from 'node:url';
 
-import { compile, executeJS } from '../dist/index.js';
+import { 编译, 执行JS代码 } from '../dist/compiler/入口.mjs';
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
@@ -202,9 +202,9 @@ function buildCompileSamples() {
     item.bytes = Buffer.byteLength(item.src, 'utf8');
     // 校验所有样本均能零错误编译为 JS 与 Python
     for (const target of ['js', 'py']) {
-      const res = compile(item.src, { target, includeRuntime: target === 'py' });
-      if (!res.ok) {
-        throw new Error(`编译样本 ${key}.hkm -> ${target} 失败: ${JSON.stringify(res.diagnostics)}`);
+      const res = 编译(item.src, { 目标: target, 包含运行时: target === 'py' });
+      if (!res.成功) {
+        throw new Error(`编译样本 ${key}.hkm -> ${target} 失败: ${JSON.stringify(res.诊断列表)}`);
       }
     }
   }
@@ -213,20 +213,20 @@ function buildCompileSamples() {
 }
 
 function benchHakimiCompile(src, target, warmupRuns = 2, timedRuns = 5) {
-  const opts = { target, includeRuntime: target === 'py' };
+  const opts = { 目标: target, 包含运行时: target === 'py' };
   for (let i = 0; i < warmupRuns; i++) {
-    const r = compile(src, opts);
-    if (!r.ok) throw new Error(`Hakimi compile failed for ${target}`);
+    const r = 编译(src, opts);
+    if (!r.成功) throw new Error(`Hakimi compile failed for ${target}`);
   }
   const times = [];
   let outputBytes = 0;
   for (let i = 0; i < timedRuns; i++) {
     const t0 = performance.now();
-    const r = compile(src, opts);
+    const r = 编译(src, opts);
     const t1 = performance.now();
-    if (!r.ok) throw new Error(`Hakimi compile failed for ${target}`);
+    if (!r.成功) throw new Error(`Hakimi compile failed for ${target}`);
     times.push(round(t1 - t0, 4));
-    outputBytes = Buffer.byteLength(r.code, 'utf8');
+    outputBytes = Buffer.byteLength(r.代码, 'utf8');
   }
   const med = median(times);
   const lines = countLines(src);
@@ -382,32 +382,31 @@ async function runHakimiJSBench(runs = 3) {
   for (const name of WORKLOAD_ORDER) {
     const hkmPath = path.join(PROGRAMS_DIR, 'hakimi', `${name}.hkm`);
     const src = fs.readFileSync(hkmPath, 'utf8');
-    const compiled = compile(src, { target: 'js', includeRuntime: false });
-    if (!compiled.ok) {
-      throw new Error(`Hakimi -> JS compile failed for ${name}: ${JSON.stringify(compiled.diagnostics)}`);
+    const compiled = 编译(src, { 目标: 'js', 包含运行时: false });
+    if (!compiled.成功) {
+      throw new Error(`Hakimi -> JS compile failed for ${name}: ${JSON.stringify(compiled.诊断列表)}`);
     }
 
     const hooks = {
-      maxLoopTicks: 100_000_000,
-      onPrint: () => {},
+      最大循环步数: 100_000_000,
+      打印: () => {},
     };
 
     // 1. 纯执行耗时（不含编译）
-    // 预热 4 次，让 V8 TurboFan 将 __hkm 运行时辅助函数完全稳定优化
     for (let w = 0; w < 4; w++) {
-      const warmRes = await executeJS(compiled.code, hooks);
-      if (warmRes.error) throw new Error(`Hakimi JS runtime error in ${name}: ${warmRes.error.message}`);
+      const warmRes = await 执行JS代码(compiled.代码, hooks);
+      if (warmRes.错误) throw new Error(`Hakimi JS runtime error in ${name}: ${warmRes.错误.message}`);
     }
 
     const pureTimes = [];
     let checksum = null;
     for (let r = 0; r < runs; r++) {
       const t0 = performance.now();
-      const res = await executeJS(compiled.code, hooks);
+      const res = await 执行JS代码(compiled.代码, hooks);
       const t1 = performance.now();
-      if (res.error) throw new Error(`Hakimi JS runtime error in ${name}: ${res.error.message}`);
+      if (res.错误) throw new Error(`Hakimi JS runtime error in ${name}: ${res.错误.message}`);
       pureTimes.push(round(t1 - t0, 4));
-      checksum = Number(res.output[res.output.length - 1].trim());
+      checksum = Number(res.输出[res.输出.length - 1].trim());
     }
 
     pure[name] = {
@@ -417,18 +416,17 @@ async function runHakimiJSBench(runs = 3) {
     };
 
     // 2. 编译 + 运行总耗时
-    // 预热 1 次
     {
-      const c = compile(src, { target: 'js', includeRuntime: false });
-      await executeJS(c.code, hooks);
+      const c = 编译(src, { 目标: 'js', 包含运行时: false });
+      await 执行JS代码(c.代码, hooks);
     }
     const totalTimes = [];
     for (let r = 0; r < runs; r++) {
       const t0 = performance.now();
-      const c = compile(src, { target: 'js', includeRuntime: false });
-      const res = await executeJS(c.code, hooks);
+      const c = 编译(src, { 目标: 'js', 包含运行时: false });
+      const res = await 执行JS代码(c.代码, hooks);
       const t1 = performance.now();
-      if (!c.ok || res.error) throw new Error(`Hakimi JS compile+run failed in ${name}`);
+      if (!c.成功 || res.错误) throw new Error(`Hakimi JS compile+run failed in ${name}`);
       totalTimes.push(round(t1 - t0, 4));
     }
 
@@ -444,11 +442,11 @@ async function runHakimiJSBench(runs = 3) {
 
 function runHakimiPythonBench(runs = 3) {
   // 提取 Python 运行时与各题编译结果
-  const runtimeCompiled = compile('', { target: 'py', includeRuntime: true });
-  if (!runtimeCompiled.ok) throw new Error('Failed to generate Hakimi Python runtime');
+  const runtimeCompiled = 编译('', { 目标: 'py', 包含运行时: true });
+  if (!runtimeCompiled.成功) throw new Error('Failed to generate Hakimi Python runtime');
 
   const runtimePath = path.join(TMP_DIR, 'hkm_runtime.py');
-  fs.writeFileSync(runtimePath, runtimeCompiled.code, 'utf8');
+  fs.writeFileSync(runtimePath, runtimeCompiled.代码, 'utf8');
 
   const manifest = {
     runtime_path: runtimePath,
@@ -459,19 +457,19 @@ function runHakimiPythonBench(runs = 3) {
   for (const name of WORKLOAD_ORDER) {
     const hkmPath = path.join(PROGRAMS_DIR, 'hakimi', `${name}.hkm`);
     const src = fs.readFileSync(hkmPath, 'utf8');
-    const bodyCompiled = compile(src, { target: 'py', includeRuntime: false });
-    if (!bodyCompiled.ok) {
-      throw new Error(`Hakimi -> Py compile failed for ${name}: ${JSON.stringify(bodyCompiled.diagnostics)}`);
+    const bodyCompiled = 编译(src, { 目标: 'py', 包含运行时: false });
+    if (!bodyCompiled.成功) {
+      throw new Error(`Hakimi -> Py compile failed for ${name}: ${JSON.stringify(bodyCompiled.诊断列表)}`);
     }
     const bodyPath = path.join(TMP_DIR, `hkm_body_${name}.py`);
-    fs.writeFileSync(bodyPath, bodyCompiled.code, 'utf8');
+    fs.writeFileSync(bodyPath, bodyCompiled.代码, 'utf8');
     manifest.benchmarks[name] = bodyPath;
 
     // 同时生成完整独立 .py 文件（使用 豆包小助手.限制步数(100000000) 放开上限）
     const standaloneSrc =
-      runtimeCompiled.code +
+      runtimeCompiled.代码 +
       '\n豆包小助手 = __hkm_import("豆包小助手")\n豆包小助手.限制步数(100000000)\n\n' +
-      bodyCompiled.code;
+      bodyCompiled.代码;
     const standalonePath = path.join(TMP_DIR, `hkm_standalone_${name}.py`);
     fs.writeFileSync(standalonePath, standaloneSrc, 'utf8');
     standalonePaths[name] = standalonePath;

@@ -149,6 +149,7 @@ export type Expression =
   | NullLiteral
   | Identifier
   | ThisExpr
+  | SuperExpr
   | ArrayLiteral
   | ObjectLiteral
   | BinaryExpr
@@ -190,6 +191,10 @@ export interface ThisExpr extends BaseNode {
   kind: 'ThisExpr';
 }
 
+export interface SuperExpr extends BaseNode {
+  kind: 'SuperExpr';
+}
+
 export interface ArrayLiteral extends BaseNode {
   kind: 'ArrayLiteral';
   elements: Expression[];
@@ -207,7 +212,7 @@ export interface ObjectLiteral extends BaseNode {
 
 export type BinaryOperator =
   | '+' | '-' | '*' | '/' | '%'
-  | '==' | '!=' | '<' | '<=' | '>' | '>='
+  | '==' | '!=' | '<' | '<=' | '>' | '>=' | 'instanceof'
   | '&&' | '||'
   | '干饭';
 
@@ -218,7 +223,7 @@ export interface BinaryExpr extends BaseNode {
   right: Expression;
 }
 
-export type UnaryOperator = '-' | '!' | '反重力';
+export type UnaryOperator = '-' | '!' | '反重力' | 'typeof';
 
 export interface UnaryExpr extends BaseNode {
   kind: 'UnaryExpr';

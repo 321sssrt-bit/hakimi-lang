@@ -419,6 +419,7 @@ function getBinaryPrecedence(op: BinaryOperator): number {
     case '%':
       return 6;
     case '干饭':
+    case 'instanceof':
       return 8;
   }
 }
@@ -430,12 +431,12 @@ function getExprPrecedence(expr: Expression): number {
     case 'AssignExpr':
       return 0;
     case 'BinaryExpr':
-      if (expr.operator === '+' || expr.operator === '/' || expr.operator === '干饭') {
+      if (expr.operator === '+' || expr.operator === '/' || expr.operator === '干饭' || expr.operator === 'instanceof') {
         return 8; // emitted as function call
       }
       return getBinaryPrecedence(expr.operator);
     case 'UnaryExpr':
-      if (expr.operator === '反重力') return 8;
+      if (expr.operator === '反重力' || expr.operator === 'typeof') return 8;
       if (expr.operator === '!') return 3;
       return 7;
     case 'AwaitExpr':
@@ -578,6 +579,7 @@ function collectExprUsage(expr: Expression, out: ScopeAnalysis): void {
     case 'NullLiteral':
     case 'Identifier':
     case 'ThisExpr':
+    case 'SuperExpr':
       break;
   }
 }
@@ -1180,6 +1182,9 @@ class PythonCodeGenerator {
       case 'ThisExpr':
         return 'self';
 
+      case 'SuperExpr':
+        return 'super()';
+
       case 'ArrayLiteral':
         return `[${expr.elements.map((el) => this.emitExpr(el)).join(', ')}]`;
 
@@ -1253,6 +1258,9 @@ class PythonCodeGenerator {
     if (expr.operator === '干饭') {
       return `${this.hkm('ganfan')}(${leftStr}, ${rightStr})`;
     }
+    if (expr.operator === 'instanceof') {
+      return `isinstance(${leftStr}, ${rightStr})`;
+    }
 
     const pyOp =
       expr.operator === '&&' ? 'and' : expr.operator === '||' ? 'or' : expr.operator;
@@ -1273,6 +1281,9 @@ class PythonCodeGenerator {
     const operandStr = this.emitExpr(expr.operand);
     if (expr.operator === '反重力') {
       return `${this.hkm('antigravity')}(${operandStr})`;
+    }
+    if (expr.operator === 'typeof') {
+      return `type(${operandStr}).__name__`;
     }
     if (expr.operator === '!') {
       const needsParens = getExprPrecedence(expr.operand) < 3;

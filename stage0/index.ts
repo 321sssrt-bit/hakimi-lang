@@ -67,6 +67,9 @@ export function compile(source: string, options: CompileOptions = {}): CompileRe
           })
         : generateJS(parseResult.program, {
             includeRuntime: options.includeRuntime,
+            moduleMode: options.moduleMode,
+            bareModule: options.bareModule,
+            runtimeImport: options.runtimeImport,
           });
 
     return {

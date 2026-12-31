@@ -59,6 +59,11 @@ export enum TokenType {
   KW_SPAWN = 'KW_SPAWN',             // 外包 (spawn async task)
   KW_RESET = 'KW_RESET',             // 换个主题 (clear/reset)
 
+  // OpenAI-meme self-hosting extensions (我们新增的 OpenAI 梗扩展)
+  KW_TYPEOF = 'KW_TYPEOF',           // 查成分 (typeof)
+  KW_INSTANCEOF = 'KW_INSTANCEOF',   // 套壳 (instanceof)
+  KW_SUPER = 'KW_SUPER',             // 超类 (super)
+
   // Operators
   PLUS = 'PLUS',                     // +
   MINUS = 'MINUS',                   // -
@@ -146,4 +151,9 @@ export const KEYWORD_MAP: Record<string, TokenType> = {
   '拔网线': TokenType.KW_EXIT,
   '外包': TokenType.KW_SPAWN,
   '换个主题': TokenType.KW_RESET,
+
+  // OpenAI-meme self-hosting extensions
+  '查成分': TokenType.KW_TYPEOF,
+  '套壳': TokenType.KW_INSTANCEOF,
+  '超类': TokenType.KW_SUPER,
 };

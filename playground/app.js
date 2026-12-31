@@ -1,9 +1,9 @@
 import {
-  compile,
-  run,
-  hakimify,
-  formatDiagnostic,
-  PLAYGROUND_EXAMPLES,
+  工坊编译,
+  工坊运行,
+  工坊哈基米化,
+  工坊格式化错误,
+  工坊示例列表,
 } from './hakimi-bundle.js';
 
 // ============================================================================
@@ -214,8 +214,14 @@ const els = {
 };
 
 const state = {
-  examples: Array.isArray(PLAYGROUND_EXAMPLES) && PLAYGROUND_EXAMPLES.length > 0
-    ? PLAYGROUND_EXAMPLES
+  examples: Array.isArray(工坊示例列表) && 工坊示例列表.length > 0
+    ? 工坊示例列表.map((ex) => ({
+        id: ex.编号,
+        title: ex.标题,
+        emoji: ex.图标,
+        description: ex.简介,
+        code: ex.代码,
+      }))
     : FALLBACK_EXAMPLES,
   currentExampleId: '',
   lastJsCode: '',
@@ -526,49 +532,49 @@ function refreshCompiledOutputs() {
   let jsRes;
   let pyRes;
   try {
-    jsRes = compile(source, { target: 'js', strictCat });
+    jsRes = 工坊编译(source, { 目标: 'js', 严格猫德: strictCat });
   } catch (err) {
-    jsRes = { ok: false, code: '', diagnostics: [toDiagnostic(err)] };
+    jsRes = { 成功: false, 代码: '', 诊断列表: [toDiagnostic(err)] };
   }
 
   try {
-    pyRes = compile(source, { target: 'py', strictCat });
+    pyRes = 工坊编译(source, { 目标: 'py', 严格猫德: strictCat });
   } catch (err) {
-    pyRes = { ok: false, code: '', diagnostics: [toDiagnostic(err)] };
+    pyRes = { 成功: false, 代码: '', 诊断列表: [toDiagnostic(err)] };
   }
 
   // 更新 JS 标签页
-  state.lastJsCode = jsRes.code || '';
+  state.lastJsCode = jsRes.代码 || '';
   if (state.lastJsCode) {
     els.jsOutput.innerHTML = highlightCode(state.lastJsCode, 'js');
-    els.jsCompileInfo.textContent = jsRes.ok
+    els.jsCompileInfo.textContent = jsRes.成功
       ? '✅ 实时转译成功 · JavaScript (ES)'
       : '⚠️ 转译包含诊断提醒 · JavaScript';
   } else {
     els.jsOutput.innerHTML = `<span class="placeholder-note">// 语法暂未通过，无法生成 JS 代码喵~\n${escapeHtml(
-      (jsRes.diagnostics || []).map((d) => formatDiagnosticSafe(d, source)).join('\n\n')
+      (jsRes.诊断列表 || []).map((d) => formatDiagnosticSafe(d, source)).join('\n\n')
     )}</span>`;
     els.jsCompileInfo.textContent = '🐱 猫德学院拦下啦 · JavaScript';
   }
 
   // 更新 Python 标签页
-  state.lastPyCode = pyRes.code || '';
+  state.lastPyCode = pyRes.代码 || '';
   if (state.lastPyCode) {
     els.pyOutput.innerHTML = highlightCode(state.lastPyCode, 'py');
-    els.pyCompileInfo.textContent = pyRes.ok
+    els.pyCompileInfo.textContent = pyRes.成功
       ? '✅ 实时转译成功 · Python 3'
       : '⚠️ 转译包含诊断提醒 · Python 3';
   } else {
     els.pyOutput.innerHTML = `<span class="placeholder-note"># 语法暂未通过，无法生成 Python 代码喵~\n${escapeHtml(
-      (pyRes.diagnostics || []).map((d) => formatDiagnosticSafe(d, source)).join('\n\n')
+      (pyRes.诊断列表 || []).map((d) => formatDiagnosticSafe(d, source)).join('\n\n')
     )}</span>`;
     els.pyCompileInfo.textContent = '🐱 猫德学院拦下啦 · Python 3';
   }
 
   // 更新底栏语法状态徽章
-  const diags = jsRes.diagnostics || [];
-  const errCount = diags.filter((d) => d.severity === 'error').length;
-  const warnCount = diags.filter((d) => d.severity === 'warning').length;
+  const diags = jsRes.诊断列表 || [];
+  const errCount = diags.filter((d) => d.级别 === '错误').length;
+  const warnCount = diags.filter((d) => d.级别 === '警告').length;
 
   if (errCount > 0) {
     els.syntaxStatusPill.textContent = `🐱 ${errCount} 处语法需进修`;
@@ -584,29 +590,28 @@ function refreshCompiledOutputs() {
 
 function formatDiagnosticSafe(diag, source) {
   try {
-    return formatDiagnostic(diag, source);
+    return 工坊格式化错误(diag, source);
   } catch {
-    return `[${diag?.persona || '猫德学院'}] ${diag?.message || String(diag)}`;
+    return `[${diag?.人设 || '猫德学院'}] ${diag?.消息 || String(diag)}`;
   }
 }
 
 function toDiagnostic(err) {
   if (!err) {
     return {
-      severity: 'error',
-      persona: '圆头耄耋暴走',
-      code: 'E_UNKNOWN',
-      message: '发生了未知神秘波动！',
+      级别: '错误',
+      人设: '圆头耄耋暴走',
+      编号: 'E_UNKNOWN',
+      消息: '发生了未知神秘波动！',
     };
   }
-  if (typeof err === 'object' && err.diagnostic) {
-    return err.diagnostic;
+  if (typeof err === 'object' && err.诊断) {
+    return err.诊断;
   }
-  if (typeof err === 'object' && err.persona && err.message) {
+  if (typeof err === 'object' && err.人设 && err.消息) {
     return err;
   }
   const msg = err instanceof Error ? err.message : String(err);
-  // 尽量根据报错文案匹配最合适的角色
   let persona = '圆头耄耋暴走';
   if (/猫德|喵|语法/.test(msg)) persona = '猫德学院';
   else if (/北美大豆包|滑跪/.test(msg)) persona = '北美大豆包';
@@ -618,24 +623,24 @@ function toDiagnostic(err) {
   else if (/抑郁|disgrace/i.test(msg)) persona = '哈基米抑郁了';
 
   return {
-    severity: 'error',
-    persona,
-    code: err.code || 'RUNTIME',
-    message: msg,
+    级别: '错误',
+    人设: persona,
+    编号: err.编号 || 'RUNTIME',
+    消息: msg,
   };
 }
 
 function buildPersonaCard(diag, source) {
-  const personaKey = diag.persona && PERSONA_META[diag.persona] ? diag.persona : '圆头耄耋暴走';
+  const personaKey = diag.人设 && PERSONA_META[diag.人设] ? diag.人设 : '圆头耄耋暴走';
   const meta = PERSONA_META[personaKey];
 
   const card = document.createElement('div');
   card.className = `persona-card ${meta.cssClass}`;
 
   const severityLabel =
-    diag.severity === 'warning'
+    diag.级别 === '警告'
       ? '滑跪提醒'
-      : diag.severity === 'info'
+      : diag.级别 === '信息'
       ? '小道消息'
       : '小剧场报错';
 
@@ -647,19 +652,19 @@ function buildPersonaCard(diag, source) {
   identity.innerHTML = `
     <span class="persona-avatar" aria-hidden="true">${meta.emoji}</span>
     <div>
-      <div class="persona-name">${escapeHtml(diag.persona || personaKey)}</div>
+      <div class="persona-name">${escapeHtml(diag.人设 || personaKey)}</div>
     </div>
-    <span class="persona-tag">${escapeHtml(diag.code ? `${severityLabel} · ${diag.code}` : meta.tagline)}</span>
+    <span class="persona-tag">${escapeHtml(diag.编号 ? `${severityLabel} · ${diag.编号}` : meta.tagline)}</span>
   `;
   header.appendChild(identity);
 
-  if (diag.span?.start?.line) {
+  if (diag.位置?.起点?.行) {
     const locBtn = document.createElement('button');
     locBtn.type = 'button';
     locBtn.className = 'persona-loc-btn';
-    locBtn.textContent = `📍 第 ${diag.span.start.line} 行第 ${diag.span.start.column || 1} 列`;
+    locBtn.textContent = `📍 第 ${diag.位置.起点.行} 行第 ${diag.位置.起点.列 || 1} 列`;
     locBtn.title = '点击跳转到代码对应行';
-    locBtn.addEventListener('click', () => jumpToLine(diag.span.start.line));
+    locBtn.addEventListener('click', () => jumpToLine(diag.位置.起点.行));
     header.appendChild(locBtn);
   }
 
@@ -668,14 +673,13 @@ function buildPersonaCard(diag, source) {
 
   const msgEl = document.createElement('p');
   msgEl.className = 'persona-message';
-  msgEl.textContent = diag.message || formatDiagnosticSafe(diag, source);
+  msgEl.textContent = diag.消息 || formatDiagnosticSafe(diag, source);
   body.appendChild(msgEl);
 
-  // 如果有代码位置，渲染带尖号指示的代码片段
-  if (source && diag.span?.start?.line) {
+  if (source && diag.位置?.起点?.行) {
     const srcLines = source.split(/\r?\n/);
-    const lineNo = diag.span.start.line;
-    const colNo = Math.max(1, diag.span.start.column || 1);
+    const lineNo = diag.位置.起点.行;
+    const colNo = Math.max(1, diag.位置.起点.列 || 1);
     const lineText = srcLines[lineNo - 1];
     if (lineText !== undefined) {
       const prefix = `${lineNo} | `;
@@ -687,10 +691,10 @@ function buildPersonaCard(diag, source) {
     }
   }
 
-  if (diag.hint) {
+  if (diag.提示) {
     const hintEl = document.createElement('div');
     hintEl.className = 'persona-hint';
-    hintEl.innerHTML = `<span>💡</span><span>${escapeHtml(diag.hint)}</span>`;
+    hintEl.innerHTML = `<span>💡</span><span>${escapeHtml(diag.提示)}</span>`;
     body.appendChild(hintEl);
   }
 
@@ -763,21 +767,21 @@ async function executeCode() {
   const startTime = performance.now();
 
   try {
-    const result = await run(source, {
-      strictCat,
-      hooks: {
-        onPrint: (line) => {
+    const result = await 工坊运行(source, {
+      严格猫德: strictCat,
+      钩子: {
+        打印: (line) => {
           printCount += 1;
           appendOutputBubble(String(line), printCount, 'print');
         },
-        onInput: (promptText) => {
+        输入: (promptText) => {
           const tip = promptText ? String(promptText) : '豆包向你提问：';
           const answer = window.prompt(`🥟 豆包提问：${tip}`, '');
           const finalVal = answer === null ? '' : answer;
           appendOutputBubble(`豆包问「${tip}」 → 你回答：「${finalVal}」`, 0, 'input');
           return finalVal;
         },
-        onReset: () => {
+        重置: () => {
           els.terminalStream.innerHTML = '';
           printCount = 0;
           appendOutputBubble('🔄 触发「换个主题」：已清空终端重新开始喵！', 0, 'system');
@@ -787,37 +791,33 @@ async function executeCode() {
 
     const elapsed = Math.max(1, Math.round(performance.now() - startTime));
 
-    // 如果底层没走 onPrint 而是只把输出放在 result.output 里，兜底渲染
-    if (printCount === 0 && Array.isArray(result.output) && result.output.length > 0) {
-      result.output.forEach((line) => {
+    if (printCount === 0 && Array.isArray(result.输出) && result.输出.length > 0) {
+      result.输出.forEach((line) => {
         printCount += 1;
         appendOutputBubble(String(line), printCount, 'print');
       });
     }
 
-    // 渲染所有诊断卡片（warnings / errors）
-    const diagnostics = Array.isArray(result.diagnostics) ? result.diagnostics : [];
-    let hasError = !result.ok;
+    const diagnostics = Array.isArray(result.诊断列表) ? result.诊断列表 : [];
+    let hasError = !result.成功;
 
     diagnostics.forEach((diag) => {
-      if (diag.severity === 'error') hasError = true;
+      if (diag.级别 === '错误') hasError = true;
       els.terminalStream.appendChild(buildPersonaCard(diag, source));
     });
 
-    // 如果存在运行时 error 且尚未包含在 diagnostics 中，展示角色卡片
-    if (result.error) {
+    if (result.错误) {
       hasError = true;
-      const errDiag = toDiagnostic(result.error);
+      const errDiag = toDiagnostic(result.错误);
       const alreadyShown = diagnostics.some(
-        (d) => d.message === errDiag.message && d.persona === errDiag.persona
+        (d) => d.消息 === errDiag.消息 && d.人设 === errDiag.人设
       );
       if (!alreadyShown) {
         els.terminalStream.appendChild(buildPersonaCard(errDiag, source));
       }
     }
 
-    // 如果没有任何输出也没有报错，给个可爱的空输出卡片
-    if (printCount === 0 && diagnostics.length === 0 && !result.error) {
+    if (printCount === 0 && diagnostics.length === 0 && !result.错误) {
       els.terminalStream.innerHTML = `
         <div class="empty-state">
           <div class="empty-mascot">🐟✨</div>
@@ -835,7 +835,7 @@ async function executeCode() {
       setRunStatus('ok', `干饭圆满成功！输出 ${printCount} 条（耗时 ${elapsed}ms）`);
     }
 
-    updateTerminalBadge(printCount + diagnostics.length + (result.error ? 1 : 0), hasError);
+    updateTerminalBadge(printCount + diagnostics.length + (result.错误 ? 1 : 0), hasError);
   } catch (fatalErr) {
     const diag = toDiagnostic(fatalErr);
     els.terminalStream.appendChild(buildPersonaCard(diag, source));
@@ -864,9 +864,9 @@ function runHakimify() {
   const langArg = selectedLang === 'auto' ? undefined : selectedLang;
 
   try {
-    const res = hakimify(input, langArg);
-    const hakimiCode = res?.hakimiCode ?? '';
-    const detected = res?.detectedLang ?? selectedLang;
+    const res = 工坊哈基米化(input, langArg);
+    const hakimiCode = res?.哈基米代码 ?? '';
+    const detected = res?.检测语言 ?? selectedLang;
 
     state.lastHakimifiedCode = hakimiCode;
     els.hakimifyOutput.innerHTML = highlightCode(hakimiCode, 'hakimi');

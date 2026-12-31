@@ -136,6 +136,10 @@
   <img src="assets/hakimi-bench.png" alt="哈基米与大肥鱼性能赛跑插画" width="100%" />
 </p>
 
+<p align="center">
+  <img src="assets/hakimi-bench-chart.svg" alt="纯 .hkm 零依赖实时生成的哈基米风原生性能跑分图" width="100%" />
+</p>
+
 > Stage-2 自举编译器在 **`env PATH=/nonexistent`** 下直接产出**静态零-libc Linux AArch64 ELF-64 机器码**，对热点整数函数自动执行局部类型推断 + 寄存器分配 + 无分支 `csel`/`csinc` 生成。默认编译开启 100,000 步循环 / 2048 层递归 `🚨 吃429了` 防鱼灾保护；传入 `--无限额度` 关闭计步即可火力全开。
 >
 > 以下数据在 **Linux AArch64（Cortex-X925 大核绑核 CPU 15，warmup=2，7 次中位数，由纯 `.hkm` 跑分器 [`bench/跑分.hkm`](bench/跑分.hkm) 直调 `sched_setaffinity` + `clock_gettime` + `wait4` 实测，开启 `--无限额度`）** 下采集，全部 5 项基准校验和与历史同机 `clang -O3` 基线 **100% 逐字一致**。完整历史对比 JSON 见 [`bench/results_native.json`](bench/results_native.json)，一键纯原生复现：`env PATH=/nonexistent ./build/hakimi-stage2 运行 --无限额度 bench/跑分.hkm`。
@@ -218,8 +222,9 @@ env PATH=/nonexistent ./build/hakimi-stage2 编译 examples/fibonacci_manbo.hkm 
 # 1. 一键纯 .hkm 三阶段自举不动点校验 + 54/54 严格猫德门禁 + 320 项原生测试 + 5 示例 + 4 游戏 + 全端到端对抗门禁（需在仓库根目录执行）
 env PATH=/nonexistent ./bootstrap/hakimi-seed 运行 --无限额度 bootstrap/自举验证.hkm
 
-# 2. 一键纯 .hkm 原生 AArch64 性能基准（CPU 15 绑核 + 纳秒计时 + 校验和与 Blood 0.0.28 目标强校验，需在仓库根目录执行）
+# 2. 一键纯 .hkm 原生 AArch64 性能基准（加 -- --大香蕉 可由纯 .hkm 零依赖直出上方 SVG 跑分图！）
 env PATH=/nonexistent ./build/hakimi-stage2 运行 --无限额度 bench/跑分.hkm
+env PATH=/nonexistent ./build/hakimi-stage2 运行 --无限额度 bench/跑分.hkm -- --大香蕉 assets/hakimi-bench-chart.svg
 
 # 3. 日常使用静态零-libc 原生编译器（零依赖，可拷贝到仓库外空 PATH 环境独立运行）
 env PATH=/nonexistent ./build/hakimi-stage2 运行 examples/dafeiyu_ganfan.hkm

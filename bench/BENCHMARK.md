@@ -1,6 +1,10 @@
 # 哈基米语言 (Hakimi Lang) 100% 纯 `.hkm` 原生 AArch64 性能基准报告
 
-> **零 C / 零 JS / 零 Shell / 零 Node / 零 LLVM / 零 libc**：连性能测量器本身都是纯 `.hkm` 编写的 [`bench/跑分.hkm`](./跑分.hkm)！全部基准由三阶段自举产物 `build/hakimi-stage2` 在 `env PATH=/nonexistent` 下直接编译为**静态零-libc Linux AArch64 ELF-64 机器码**，并在同一空 `PATH` 环境下绑核实测。
+> **零 C / 零 JS / 零 Shell / 零 Node / 零 LLVM / 零 libc**：连性能测量器与 SVG 跑分图生成器本身都是纯 `.hkm` 编写的 [`bench/跑分.hkm`](./跑分.hkm)！全部基准由三阶段自举产物 `build/hakimi-stage2` 在 `env PATH=/nonexistent` 下直接编译为**静态零-libc Linux AArch64 ELF-64 机器码**，并在同一空 `PATH` 环境下绑核实测。
+
+<p align="center">
+  <img src="../assets/hakimi-bench-chart.svg" alt="纯 .hkm 直出原生性能跑分图" width="100%" />
+</p>
 
 ---
 
@@ -10,8 +14,8 @@
 # 1. 完成三阶段零工具链自举（确保 Seed == Stage-1 == Stage-2 == Stage-3）
 env PATH=/nonexistent ./bootstrap/hakimi-seed 运行 --无限额度 bootstrap/自举验证.hkm
 
-# 2. 运行 100% 纯 .hkm 原生 AArch64 基准（CPU 15 绑核，warmup=2，7 次中位数，强校验全部校验和）
-env PATH=/nonexistent ./build/hakimi-stage2 运行 --无限额度 bench/跑分.hkm
+# 2. 运行 100% 纯 .hkm 原生 AArch64 基准（加 -- --大香蕉 自动生成 SVG 跑分图）
+env PATH=/nonexistent ./build/hakimi-stage2 运行 --无限额度 bench/跑分.hkm -- --大香蕉 assets/hakimi-bench-chart.svg
 ```
 
 ---

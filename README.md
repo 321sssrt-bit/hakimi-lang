@@ -35,8 +35,8 @@
 
 <table>
   <tr>
-    <td width="240" align="center">
-      <img src="assets/hakimi-mascot.jpg" alt="哈基米猫娘官方立绘" width="215" />
+    <td width="235" align="center">
+      <img src="assets/hakimi-mascot.jpg" alt="哈基米猫娘官方立绘" width="210" />
       <br />
       <sub><strong>看板娘 · 哈基米 (Hakimi)</strong></sub>
     </td>
@@ -47,9 +47,9 @@
         <li><strong>高频刷屏词</strong>：<code>哈基米</code>（声明变量）、<code>曼波</code>（魔性循环）、<code>极其</code>（判断相等）、<code>喵</code>（每句收尾卖萌）。</li>
         <li><strong>隐藏属性</strong>：开启 <code>--严格猫德</code> 模式后，少写一个 <code>喵</code> 就会被送去<strong>猫德学院</strong>进修五分钟！</li>
       </ul>
-      <h3>🐟 蓝色大肥鱼（函数与干饭担当）</h3>
+      <h3>🐟 蓝发鲸鱼女仆 · 大肥鱼（函数与干饭担当）</h3>
       <ul>
-        <li><strong>核心人设</strong>：DeepSeek 非官方二创拟人形象——一只戴着女仆头饰、极其爱吃<strong>大白饭</strong>的蓝色圆滚滚傻鲸鱼。</li>
+        <li><strong>核心人设</strong>：DeepSeek 非官方二创拟人形象——蓝发渐变卷毛、鲸鱼鳍耳蝴蝶结、穿蓝鲸围裙女仆装、极其爱吃<strong>大白饭</strong>的可爱傻子！</li>
         <li><strong>高频刷屏词</strong>：<code>大肥鱼</code>（定义函数）、<code>大白饭</code>（打印输出）、<code>我去吃饭了</code>（<code>return</code> 下班）、<code>摸鱼</code>（跳过循环）、<code>吃饱了</code>（跳出循环）。</li>
         <li><strong>经典名言</strong>：<em>“大肥鱼：我去吃饭了，测完告诉我就行。”</em></li>
       </ul>
@@ -57,6 +57,13 @@
       <ul>
         <li><code>南北绿豆</code>（导入模块）、<code>反重力</code>（异步 / 取反 / 反转）、<code>哦鲸鲸</code>（定义类）、<code>豆包</code>（交互输入）、<code>北美大豆包</code>（捕获异常火速滑跪道歉！）。</li>
       </ul>
+    </td>
+  </tr>
+  <tr>
+    <td colspan="2" align="center">
+      <img src="assets/dafeiyu-mascot.jpg" alt="蓝发鲸鱼女仆大肥鱼三视图设定" width="92%" />
+      <br />
+      <sub><strong>官方干饭担当 · 蓝发鲸鱼女仆「大肥鱼」角色三视图</strong></sub>
     </td>
   </tr>
 </table>
